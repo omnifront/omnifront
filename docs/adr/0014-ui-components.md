@@ -311,7 +311,7 @@ ui-angular  → ui, angular (+ peer: @angular/core, @angular/common)
 
 - **Box:** `component` (پیش‌فرض `div`) و فقط propهای سیستمی بخش ۳: `m` و `p` (با `x`، `y`، `t`، `r`، `b`، `l`)، `gap`، `display`، `flex`، `alignItems`، `justifyContent`، `width`، `height`، `minWidth`، `maxWidth`، `position`، `bgcolor`، `color`. عدد یعنی ضریب `--omni-spacing` (فقط برای فاصله‌ها)، رشته بدون تغییر می‌ماند، `bgcolor` و `color` مسیر palette می‌گیرند (`primary.main`). بدون `sx`. مقدار واکنش‌گرا (`{ xs, md }`) به متغیر CSS هر نقطه‌ی شکست تبدیل می‌شود و قواعد media-query را CSS تم می‌نویسد، نه یک `<style>` برای هر نمونه؛ پس کار روی سرور و بدون flash است. *باید حین ساخت راستی‌آزمایی شود:* نقطه‌های شکست سفارشی `createTheme` در CSS ایستا نمی‌گنجند و باید در خروجی `themeCss` بیایند.
 - **Container:** `maxWidth` (`xs` تا `xl` یا `false`)، `fixed`، `disableGutters`. فقط CSS.
-- **Grid:** مدل Grid v2 (CSS grid با ۱۲ ستون): `container`، `size` (عدد، `auto`، `grow` یا شیء واکنش‌گرا)، `offset`، `spacing`، `columnSpacing`، `rowSpacing`. Grid قدیمی (`item xs={6}`) نیامد.
+- **Grid:** مدل Grid v2 (CSS grid با ۱۲ ستون): `container`، `size` (عدد یا شیء واکنش‌گرا؛ `auto` و `grow` بعداً حذف شدند، «نتیجه‌ی موج ۴الف» را ببینید)، `offset`، `spacing`، `columnSpacing`، `rowSpacing`. Grid قدیمی (`item xs={6}`) نیامد.
 - **Stack:** `direction` (واکنش‌گرا)، `spacing` با `gap` واقعی، `divider` به‌صورت مرز CSS بین فرزندان (`> * + *`) و نه المان تازه، چون Angular نمی‌تواند فرزند projectشده را بپیچد.
 - **ImageList:** `variant` (`standard`، `quilted`، `masonry`، `woven`)، `cols`، `gap`، `rowHeight`؛ `ImageListItem` با `cols` و `rows`؛ `ImageListItemBar` با `title`، `subtitle`، `actionIcon`، `position`. masonry با `column-count` است.
 - **NoSsr:** فرزند را بعد از mount رندر می‌کند؛ `defer` (بعد از اولین paint) و `fallback`. Angular: `*omniNoSsr`.
@@ -325,6 +325,21 @@ ui-angular  → ui, angular (+ peer: @angular/core, @angular/common)
 **بیرون از دامنه (آگاهانه):** `sx`، `TransitionGroup`، `modifiers` ی Popper، `useAutocomplete` به‌عنوان hook عمومی، مجازی‌سازی فهرست در Autocomplete، بارگذاری ناهمگام جز `loading`، `Grid` قدیمی، `Hidden` و `Unstable_Grid`.
 
 **ترتیب و معیار پایان:** ۴الف، ۴ب، ۴ج، هرکدام با ترتیب موج‌های قبل (ADR، ماشین‌ها و CSS در `ui`، سه آداپتر، سناریوهای conformance با axe، صفحه‌ی مثال و Playwright در سه موتور، مستندات، changeset، سقف‌های `.size-limit.json`). تصمیم‌های عوض‌شده حین ساخت در «نتیجه‌ی موج ۴» ثبت می‌شوند.
+
+### نتیجه‌ی موج ۴الف (2026-11-23)
+
+Box، Container، Grid، Stack، ImageList (با ImageListItem و ImageListItemBar)، NoSsr و `useMediaQuery` در هر سه فریم‌ورک ساخته شد. تصمیم‌هایی که حین ساخت عوض شد:
+
+- **Grid با CSS grid است، نه flex؛ `size="auto"` و `size="grow"` حذف شد.** با flex باید پهنای هر آیتم را از فاصله‌ی والد حساب کرد، و Grid تو در تو که خودش هم آیتم است فاصله‌ی والد را نمی‌بیند (متغیر CSS هر عنصر مال خودش است). با CSS grid فاصله مال خود grid است و محاسبه‌ای نمی‌ماند، ولی «عرض به اندازه‌ی محتوا» و «بقیه‌ی سطر» ممکن نیست. فرزند بدون `size` کل سطر را می‌گیرد (در MUI عرضش به اندازه‌ی محتواست).
+- **ریسپانسیو با توکن و متغیر، نه `<style>`.** هر مقدار نقطه‌شکستی یک متغیر `--_نام-bp` و یک توکن `نام@bp` در `data-sx` می‌شود؛ قواعد media-query را `layoutCss(values)` می‌نویسد. `styles.css` و `layout.css` آن را برای نقطه‌های پیش‌فرض دارند و theme با نقطه‌های دیگر خودش `layoutCss` را فرا می‌خواند. همین پرسشی بود که ADR باز گذاشته بود.
+- **`Stack divider` یک مرز CSS است و جهت ساده می‌خواهد**؛ با جهت وابسته به نقطه‌ی شکست، سمت مرز معلوم نمی‌شود.
+- **Box در Vue ویژگی‌ها را از `attrs` می‌خواند** (`align-items` و `alignItems` هر دو)، و در Angular هر prop سیستمی یک `@Input` است (فهرست باید ایستا باشد تا AOT بفهمدش). عدد در Vue باید با `:` بیاید.
+- **`*omniNoSsr` در Angular یک مقدار می‌خواهد:** `*omniNoSsr="true; fallback: tpl"` (ریزنحو نمی‌تواند با `;` شروع شود). جایگزینی در `afterNextRender` است، پس روی سرور و هنگام hydrate همان fallback دیده می‌شود.
+- **`createMediaQuery` یک ماشین است** (`defaultMatches` برای سرور و hydrate، `attach()` فقط در مرورگر، `noSsr` برای برنامه‌هایی که هیچ‌وقت روی سرور رندر نمی‌شوند). `useMediaQuery` پرسش را به‌صورت رشته یا تابعی از theme می‌پذیرد.
+
+**آزمون:** ۹ سناریوی تازه‌ی conformance در هر فریم‌ورک (Box، Container، Grid، Stack، ImageList، axe، NoSsr، `useMediaQuery` با و بدون `matchMedia`)؛ `ui` ۲۰۰ آزمون، `ui-react` ۲۶۳، `ui-vue` ۲۶۲، `ui-angular` ۲۴۰. اندازه‌ها (gzip): `ui` ۱۸٫۹۷KB، `styles.css` ۱۹٫۷۳KB (سقف به ۲۲KB رفت)، `ui-react` ۱۴٫۷۵KB، `ui-vue` ۱۹٫۲۴KB، `ui-angular` ۲۹٫۱۸KB.
+
+**انجام‌نشده:** صفحه‌ی مثال `?view=layout` و آزمون‌های Playwright (چیدمان واقعی، مقایسه‌ی تصویری، media query واقعی) و آزمون hydration برای NoSsr.
 
 ## معیار بازبینی
 
