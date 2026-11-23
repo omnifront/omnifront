@@ -297,6 +297,35 @@ ui-angular  → ui, angular (+ peer: @angular/core, @angular/common)
 
 **انجام‌نشده (آگاهانه):** `StepContent` و `StepConnector` جدا (محتوای گام عمودی فرزند `Step` است)، حالت `query` در LinearProgress، `BottomNavigation` غیرکنترل‌شده، صف داخلی Snackbar، `variant` و `color` برای Skeleton جدا از `variant`، Popover با `anchorPosition` (فقط `anchorEl`)، `Drawer` قابل کشیدن با لمس (SwipeableDrawer)، و `SpeedDial` با Tooltip ماشینی به‌جای برچسب CSS. `TablePagination` همیشه کنترل‌شده است و `<select>` بومی دارد. بعد از این موج ۳ تمام است و موج ۴ (چیدمان و ابزار) مانده.
 
+## موج ۴: چیدمان و ابزار (2026-11-23)
+
+دامنه: Box، Container، Grid، Stack، ImageList، Modal، Popper، ClickAwayListener، پنج گذار (Fade، Grow، Collapse، Slide، Zoom)، `useMediaQuery`، NoSsr و Autocomplete، هر سه فریم‌ورک. چون Autocomplete به‌تنهایی به اندازه‌ی چند قلم کار است، موج سه زیرموج می‌شود که هرکدام جدا ادغام می‌شود و قاعده‌ی «هر سه فریم‌ورک، conformance، مستندات» برای هرکدام جدا اعمال می‌شود:
+
+- **۴الف، چیدمان:** Box، Container، Grid، Stack، ImageList، NoSsr، `useMediaQuery`. بیشتر CSS و `Part` است.
+- **۴ب، ابزارهای لایه:** Modal، Popper، ClickAwayListener و گذارها.
+- **۴ج، Autocomplete.**
+
+**چه چیزی ماشین دارد.** سه ماشین تازه: `createMediaQuery` (یک `Subscribable` روی `matchMedia`، با `defaultMatches` برای SSR)، `createTransition` (حالت‌های `entering`، `entered`، `exiting`، `exited` با تایمر از `Scheduler`؛ CSS فقط `data-state` را می‌خواند) و `createAutocomplete` (روی منطق فهرست `Select`). Modal همان `createDialog` است و Popper همان `autoPosition`؛ هیچ‌کدام ماشین جدید نمی‌گیرند. ClickAwayListener تابع `onClickAway(element, handler)` در `dom/` است. Box، Container، Grid، Stack و ImageList فقط `Part` و تابع خالص‌اند.
+
+**تصمیم‌های هر قلم:**
+
+- **Box:** `component` (پیش‌فرض `div`) و فقط propهای سیستمی بخش ۳: `m` و `p` (با `x`، `y`، `t`، `r`، `b`، `l`)، `gap`، `display`، `flex`، `alignItems`، `justifyContent`، `width`، `height`، `minWidth`، `maxWidth`، `position`، `bgcolor`، `color`. عدد یعنی ضریب `--omni-spacing` (فقط برای فاصله‌ها)، رشته بدون تغییر می‌ماند، `bgcolor` و `color` مسیر palette می‌گیرند (`primary.main`). بدون `sx`. مقدار واکنش‌گرا (`{ xs, md }`) به متغیر CSS هر نقطه‌ی شکست تبدیل می‌شود و قواعد media-query را CSS تم می‌نویسد، نه یک `<style>` برای هر نمونه؛ پس کار روی سرور و بدون flash است. *باید حین ساخت راستی‌آزمایی شود:* نقطه‌های شکست سفارشی `createTheme` در CSS ایستا نمی‌گنجند و باید در خروجی `themeCss` بیایند.
+- **Container:** `maxWidth` (`xs` تا `xl` یا `false`)، `fixed`، `disableGutters`. فقط CSS.
+- **Grid:** مدل Grid v2 (CSS grid با ۱۲ ستون): `container`، `size` (عدد، `auto`، `grow` یا شیء واکنش‌گرا)، `offset`، `spacing`، `columnSpacing`، `rowSpacing`. Grid قدیمی (`item xs={6}`) نیامد.
+- **Stack:** `direction` (واکنش‌گرا)، `spacing` با `gap` واقعی، `divider` به‌صورت مرز CSS بین فرزندان (`> * + *`) و نه المان تازه، چون Angular نمی‌تواند فرزند projectشده را بپیچد.
+- **ImageList:** `variant` (`standard`، `quilted`، `masonry`، `woven`)، `cols`، `gap`، `rowHeight`؛ `ImageListItem` با `cols` و `rows`؛ `ImageListItemBar` با `title`، `subtitle`، `actionIcon`، `position`. masonry با `column-count` است.
+- **NoSsr:** فرزند را بعد از mount رندر می‌کند؛ `defer` (بعد از اولین paint) و `fallback`. Angular: `*omniNoSsr`.
+- **`useMediaQuery(query)`:** React `useMediaQuery`، Vue `useMediaQuery` (یک `Ref<boolean>`)، Angular `injectMediaQuery` (یک `Signal<boolean>`)، همه روی `createMediaQuery`. گزینه‌ها: `defaultMatches` (پیش‌فرض `false`، همان مقدار روی سرور و هنگام hydrate) و `noSsr`. کوئری می‌تواند تابعی از `theme.breakpoints` باشد (`up('md')`).
+- **Modal:** سطح پایین‌تر از Dialog: پس‌زمینه، تله‌ی فوکوس، قفل اسکرول و Escape، بدون Paper و بدون نقش `dialog` پیش‌فرض (`role` را کاربر می‌دهد). `open`، `onClose(event, reason)`، `keepMounted`، `disableEscapeKeyDown`، `hideBackdrop`، `disablePortal`. Dialog و Drawer بازنویسی نمی‌شوند.
+- **Popper:** فقط جای‌گذاری، بدون نقش، فوکوس یا بستن: `open`، `anchorEl`، `placement`، `offset`، `keepMounted`، `disablePortal`، `flip` و `shift` را `autoPosition` دارد. گزینه‌ی `modifiers` ی Popper.js نمی‌آید.
+- **ClickAwayListener:** یک فرزند؛ `onClickAway`، `mouseEvent` (پیش‌فرض `pointerdown`، یا `click` یا `false`)، `touchEvent`. کلیکی که داخل فرزند شروع شد و بیرون تمام شد «بیرون» نیست. Angular: دایرکتیو `omniClickAway` روی همان المان.
+- **گذارها:** `in`، `appear`، `timeout`، `unmountOnExit`، `mountOnEnter`، `onEnter` تا `onExited`، `easing`. Fade و Zoom و Grow با `opacity` و `transform`؛ Slide با `direction` و فاصله‌ای که `attach()` تا لبه‌ی صفحه می‌سنجد (`--omni-slide-x` و `--omni-slide-y`)؛ Collapse با `orientation` و `collapsedSize` و اندازه‌ی سنجیده‌شده (`--omni-collapse-size`). با reduced motion گذار فوری است (در موج ۳ برای SpeedDial و Drawer همین درس را گرفتیم: `visibility` تأخیردار فوکوس را قفل می‌کند). `TransitionGroup` نمی‌آید.
+- **Autocomplete:** الگوی combobox در ARIA 1.2 (`role="combobox"` روی input، `aria-activedescendant`، `role="listbox"` و `option`). `options`، `value` و `defaultValue`، `inputValue`، `onChange`، `onInputChange`، `multiple` (مقدارها Chip می‌شوند)، `freeSolo`، `filterOptions` با `createFilterOptions` (پیش‌فرض: شامل‌بودن بدون حساسیت به حروف)، `getOptionLabel`، `isOptionEqualToValue`، `groupBy`، `disableClearable`، `disableCloseOnSelect`، `clearOnEscape`، `openOnFocus`، `autoHighlight`، `loading` و `loadingText`، `noOptionsText`، `disabled`، و رندر سفارشی گزینه (`renderOption` در React، اسلات در Vue، الگو در Angular). ورودی ظاهر TextField را دارد.
+
+**بیرون از دامنه (آگاهانه):** `sx`، `TransitionGroup`، `modifiers` ی Popper، `useAutocomplete` به‌عنوان hook عمومی، مجازی‌سازی فهرست در Autocomplete، بارگذاری ناهمگام جز `loading`، `Grid` قدیمی، `Hidden` و `Unstable_Grid`.
+
+**ترتیب و معیار پایان:** ۴الف، ۴ب، ۴ج، هرکدام با ترتیب موج‌های قبل (ADR، ماشین‌ها و CSS در `ui`، سه آداپتر، سناریوهای conformance با axe، صفحه‌ی مثال و Playwright در سه موتور، مستندات، changeset، سقف‌های `.size-limit.json`). تصمیم‌های عوض‌شده حین ساخت در «نتیجه‌ی موج ۴» ثبت می‌شوند.
+
 ## معیار بازبینی
 
 - اگر موج ۰ نشان داد یک ماشین نمی‌تواند در هر سه فریم‌ورک با قرارداد `Subscribable` و `connect` وصل شود (به‌خصوص Dialog یا Menu در Angular)، این ADR و در صورت لزوم ADR-0001 دوباره باز می‌شوند.
