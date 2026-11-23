@@ -176,6 +176,9 @@ Names follow MUI. Where a framework has a native idiom, the API uses it: `onClos
 | **Pagination**, **TablePagination**, **TableSortLabel** | Page buttons that never hide a single page behind "…"; the table footer row with a native "rows per page" select and "1–10 of 95" in a live region; column headers as buttons with `aria-sort`. |
 | **Stepper**, **BottomNavigation**, **SpeedDial** | An ordered list of steps (`aria-current="step"`, vertical, alternative label, error); a bar of 3 to 5 destinations (`aria-current="page"`); a floating button that fans out a `menu` of actions with arrow keys. |
 | **CardActionArea**, **AvatarGroup**, **ListItemAvatar** | The whole card as one button or link; overlapping avatars that fold into "+N"; the avatar slot of a list row (`alignItems="flex-start"` for multi-line text). |
+| **Box**, **Container**, **Grid**, **Stack** | Layout without a style engine. Box takes system props (`p`, `mx`, `gap`, `display`, `width`, `bgcolor`, `color`, ...; a number is a multiple of the spacing unit) and a value can change per breakpoint (`{ xs: 1, md: 3 }`). Container centres content up to a `maxWidth`. Grid is a 12-column CSS grid: `container` and `spacing` on the parent, `size` and `offset` on the items. Stack lays children out in a row or column with an even gap. |
+| **ImageList** | `standard`, `quilted` (items span `cols` and `rows`), `masonry` and `woven`; an `ImageListItemBar` puts a caption and an action over (or below) an image. |
+| **NoSsr**, **useMediaQuery** | `NoSsr` draws its children only in the browser, after mount, and the fallback until then. `useMediaQuery` (`injectMediaQuery` in Angular, a ref in Vue) says whether a query matches; the server and the hydration pass see `defaultMatches`, so markup never mismatches. |
 | **Dialog** | Focus moves in and is trapped, Escape and a click outside ask to close (`reason`: `escapeKeyDown`, `backdropClick`), the page behind stops scrolling and is hidden from screen readers, focus returns to the opener. `maxWidth`, `fullWidth`, `fullScreen`, exit animation. |
 | **Menu** | Hangs from `anchorEl`, flips when there is no room. Arrow keys, Home, End and typing move focus; Enter or Space choose; Escape, Tab and a click outside close. |
 | **Tabs** | `TabContext` + `TabList` + `Tab` + `TabPanel` (MUI Lab's shape). Roving tabindex, arrow keys, optional `selectionFollowsFocus`, sliding indicator. |
@@ -189,8 +192,11 @@ Names follow MUI. Where a framework has a native idiom, the API uses it: `onClos
 - **TextField adornments** are `startAdornment` / `endAdornment` (React, Vue slots), not `InputProps`.
 - **Avatar initials are black on grey 400** (11:1) where Material uses white (1.9:1, below AA). A `ListItemButton` row is a `<button>` inside the `li`, and a list of links goes inside a `nav` (MUI lets `List` be the `nav`, which puts `li` straight under it: invalid HTML).
 - **Angular picks the element yourself.** A template cannot choose a tag from an input, so `omni-typography` is a directive for the `h2`, `p` or `span` you write, and a Tooltip is a directive on the element it describes (a string, or a `TemplateRef` for markup). Chip needs `clickable` there, because a plain `(click)` cannot be detected. Breadcrumbs take their items as `*omniCrumb` templates and a step's click output is `(activate)`.
+- **Responsive layout uses the default breakpoints** in `styles.css` (0, 600, 900, 1200, 1536). A theme with other `breakpoints.values` adds `layoutCss(values)` from `@omnifront/ui` to its own CSS.
+- **Grid is a CSS grid, not flexbox.** A child with no `size` takes the whole row, and `size="auto"` and `size="grow"` of MUI's Grid v2 do not exist: the gap belongs to the grid, so nested grids need no arithmetic.
+- **Box spacing props are physical** (`ml` is `margin-left`), like MUI's, and in Angular a Box is `<div omni-box [p]="2">` with every system prop an input.
 - **`BottomNavigation` is always controlled** (you hold the route anyway), and `Snackbar` has no built-in queue: show the next message when `onClose` ran.
-- Not built yet: scroll buttons on Tabs, `StepContent` and a connector component for the Stepper, the `query` variant of LinearProgress, layout components (`Box`, `Stack`, `Grid`) and the rest of the component list (wave 4).
+- Not built yet: scroll buttons on Tabs, `StepContent` and a connector component for the Stepper, the `query` variant of LinearProgress, `sx` (system props are only on `Box`), and the rest of wave 4 (Modal, Popper, ClickAwayListener, the transitions and Autocomplete).
 
 ## Server-side rendering
 
