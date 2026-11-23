@@ -4,6 +4,7 @@ import { ButtonGroup, Checkbox, Fab, IconButton, Radio, RadioGroup, Rating, Slid
 import { Accordion, AccordionDetails, AccordionSummary, AppBar, Avatar, Badge, Card, CardActions, CardContent, CardHeader, Chip, Divider, List, ListItem, ListItemButton, ListItemIcon, ListItemText, ListSubheader, Paper, SvgIcon, Table, TableBody, TableCell, TableContainer, TableFooter, TableHead, TableRow, Toolbar, Tooltip, Typography } from "../src"
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, Select, Tab, TabContext, TabList, TabPanel, TextField } from "../src"
 import { Alert, AlertTitle, AccordionGroup, AvatarGroup, Backdrop, BottomNavigation, BottomNavigationAction, Breadcrumbs, CardActionArea, CircularProgress, Drawer, LinearProgress, Link, ListItemAvatar, Pagination, Popover, Skeleton, Snackbar, SpeedDial, SpeedDialAction, Step, Stepper, TablePagination, TableSortLabel } from "../src"
+import { Box, Container, Grid, ImageList, ImageListItem, ImageListItemBar, NoSsr, Stack, useMediaQuery } from "../src"
 import { mount, slot } from "./mount"
 
 type Log = (event: string) => void
@@ -572,6 +573,14 @@ const AccordionGroupView = defineComponent({
 	},
 })
 
+const MediaQueryView = defineComponent({
+	props: { query: { type: String, default: undefined } },
+	setup(props) {
+		const wide = useMediaQuery(() => props.query ?? "(min-width: 900px)", { defaultMatches: false })
+		return () => h("output", { id: "mq" }, wide.value ? "wide" : "narrow")
+	},
+})
+
 const harness: UiHarness = {
 	button: (props, log) =>
 		mountWith(props, (p) => h(Button, { variant: p.variant as never, color: p.color as never, loading: p.loading, disabled: p.disabled, href: p.href, onClick: () => log("click") }, slot("Save"))),
@@ -612,6 +621,26 @@ const harness: UiHarness = {
 	accordionGroup: (props, log) => mountWith(props, () => h(AccordionGroupView, { log, multiple: props.multiple } as never)),
 	chipDeleteIcon: (_props, log) => mountWith({}, () => h(Chip, { label: "Custom delete", onDelete: () => log("delete:custom") }, { deleteIcon: () => h("svg", { "data-custom-delete": "", viewBox: "0 0 24 24" }, [h("path", { d: "M0 0h24v24H0z" })]) })),
 	richTooltip: (_props, log) => mountWith({}, () => h(Tooltip, { enterDelay: 0, leaveDelay: 0, onOpen: () => log("open"), onClose: () => log("close") }, { default: () => h("button", "Info"), title: () => [h("strong", { "data-rich": "" }, "Rich"), " content"] })),
+	layout: (_props, log) => mountWith({}, () => [
+		h(Box, { id: "box", p: 2, mx: "auto", display: { xs: "none", md: "flex" }, bgcolor: "primary.main" }, slot("Box")),
+		h(Container, { id: "container", maxWidth: "sm", disableGutters: true }, slot("Container")),
+		h(Grid, { id: "grid", container: true, spacing: 2 }, slot(
+			h(Grid, { id: "g1", size: { xs: 12, md: 6 } }, slot("Left")),
+			h(Grid, { id: "g2", size: 6, offset: 2 }, slot("Right")),
+		)),
+		h(Stack, { id: "stack", direction: "row", spacing: 1, divider: true }, slot(h("span", "A"), h("span", "B"))),
+		h(ImageList, { id: "images", variant: "quilted", cols: 3, gap: 8, rowHeight: 100 }, slot(
+			h(ImageListItem, { cols: 2, rows: 2 }, {
+				default: () => [
+					h("img", { src: "a.png", alt: "Alpha" }),
+					h(ImageListItemBar, { title: "Photo", subtitle: "Ali" }, { actionIcon: () => h("button", { "aria-label": "Info", onClick: () => log("click:info") }, "i") }),
+				],
+			}),
+			h(ImageListItem, null, slot(h("img", { src: "b.png", alt: "Beta" }))),
+		)),
+	]),
+	mediaQuery: (props) => mountWith(props, (p) => h(MediaQueryView, p.query === undefined ? {} : { query: p.query })),
+	noSsr: () => mountWith({}, () => h(NoSsr, null, { default: () => h("span", { id: "client" }, "Client only"), fallback: () => h("span", { id: "fallback" }, "Loading") })),
 	tabs: (props, log) => mountWith(props, (p) => h(TabsView, { log, selectionFollowsFocus: p.selectionFollowsFocus ?? false })),
 	settle: async () => {
 		await nextTick()

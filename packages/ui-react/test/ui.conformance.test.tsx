@@ -4,6 +4,7 @@ import { defineUiConformanceSuite, type UiHarness } from "@omnifront/conformance
 import { Accordion, AccordionDetails, AccordionSummary, AppBar, Avatar, Badge, Card, CardActions, CardContent, CardHeader, Chip, Divider, List, ListItem, ListItemButton, ListItemIcon, ListItemText, ListSubheader, Paper, SvgIcon, Table, TableBody, TableCell, TableContainer, TableFooter, TableHead, TableRow, Toolbar, Tooltip, Typography } from "../src"
 import { ButtonGroup, Checkbox, Fab, IconButton, Radio, RadioGroup, Rating, Slider, Switch, ToggleButton, ToggleButtonGroup } from "../src"
 import { Alert, AlertTitle, AccordionGroup, AvatarGroup, Backdrop, BottomNavigation, BottomNavigationAction, Breadcrumbs, CardActionArea, CircularProgress, Drawer, LinearProgress, Link, ListItemAvatar, Pagination, Popover, Skeleton, Snackbar, SpeedDial, SpeedDialAction, Step, Stepper, TablePagination, TableSortLabel } from "../src"
+import { Box, Container, Grid, ImageList, ImageListItem, ImageListItemBar, NoSsr, Stack, useMediaQuery } from "../src"
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, Select, Tab, TabContext, TabList, TabPanel, TextField } from "../src"
 
 type Log = (event: string) => void
@@ -485,6 +486,11 @@ function AccordionGroupView({ multiple, log }: { multiple: boolean | undefined; 
 	)
 }
 
+function MediaQueryView({ query }: { query?: string | undefined }) {
+	const wide = useMediaQuery(query ?? "(min-width: 900px)", { defaultMatches: false })
+	return <output id="mq">{wide ? "wide" : "narrow"}</output>
+}
+
 const harness: UiHarness = {
 	button: (props, log) =>
 		mountWith(props, (p) => (
@@ -533,6 +539,26 @@ const harness: UiHarness = {
 	richTooltip: (_props, log) => mountWith({}, () => (
 		<Tooltip title={<><strong data-rich="">Rich</strong> content</>} enterDelay={0} leaveDelay={0} onOpen={() => log("open")} onClose={() => log("close")}><button>Info</button></Tooltip>
 	)),
+	layout: (_props, log) => mountWith({}, () => (
+		<>
+			<Box id="box" p={2} mx="auto" display={{ xs: "none", md: "flex" }} bgcolor="primary.main">Box</Box>
+			<Container id="container" maxWidth="sm" disableGutters>Container</Container>
+			<Grid id="grid" container spacing={2}>
+				<Grid id="g1" size={{ xs: 12, md: 6 }}>Left</Grid>
+				<Grid id="g2" size={6} offset={2}>Right</Grid>
+			</Grid>
+			<Stack id="stack" direction="row" spacing={1} divider><span>A</span><span>B</span></Stack>
+			<ImageList id="images" variant="quilted" cols={3} gap={8} rowHeight={100}>
+				<ImageListItem cols={2} rows={2}>
+					<img src="a.png" alt="Alpha" />
+					<ImageListItemBar title="Photo" subtitle="Ali" actionIcon={<button aria-label="Info" onClick={() => log("click:info")}>i</button>} />
+				</ImageListItem>
+				<ImageListItem><img src="b.png" alt="Beta" /></ImageListItem>
+			</ImageList>
+		</>
+	)),
+	mediaQuery: (props) => mountWith(props, (p) => <MediaQueryView query={p.query} />),
+	noSsr: () => mountWith({}, () => <NoSsr fallback={<span id="fallback">Loading</span>}><span id="client">Client only</span></NoSsr>),
 	tabs: (props, log) => mountWith(props, (p) => <TabsView selectionFollowsFocus={p.selectionFollowsFocus} log={log} />),
 	settle: async () => void (await act(async () => { await new Promise((r) => setTimeout(r, 0)) })),
 }

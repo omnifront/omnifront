@@ -243,6 +243,21 @@ export interface UiHarness {
 	 * `<strong data-rich>Rich</strong>` followed by " content". Logs `open` and `close`.
 	 */
 	richTooltip(props: Record<string, never>, log: (event: string) => void): UiHandle
+	/**
+	 * In this order: a Box (id `box`, p 2, mx "auto", display `{ xs: "none", md: "flex" }`, bgcolor
+	 * "primary.main"; text "Box"); a Container (id `container`, maxWidth sm, no gutters; "Container"); a
+	 * Grid container (id `grid`, spacing 2) of two Grids: id `g1` (size `{ xs: 12, md: 6 }`, "Left") and id
+	 * `g2` (size 6, offset 2, "Right"); a Stack (id `stack`, row, spacing 1, divider) of spans "A" and
+	 * "B"; and an ImageList (id `images`, quilted, 3 columns, gap 8, rowHeight 100) of two
+	 * ImageListItems: the first spans 2 columns and 2 rows and holds `<img alt="Alpha">` and an
+	 * ImageListItemBar (title "Photo", subtitle "Ali", action: a button aria-label "Info" that logs
+	 * `click:info`); the second holds `<img alt="Beta">`.
+	 */
+	layout(props: Record<string, never>, log: (event: string) => void): UiHandle
+	/** A `<output id="mq">` that says `wide` when `useMediaQuery(query, { defaultMatches: false })` matches (default query `(min-width: 900px)`) and `narrow` when not. */
+	mediaQuery(props: { query?: string }, log: (event: string) => void): UiHandle
+	/** A NoSsr with the fallback `<span id="fallback">Loading</span>` and the content `<span id="client">Client only</span>`. */
+	noSsr(props: Record<string, never>, log: (event: string) => void): UiHandle
 	/** Wait until the framework has applied pending updates and effects. */
 	settle(): Promise<void>
 }
@@ -251,6 +266,9 @@ const $ = <T extends Element = HTMLElement>(selector: string): T => document.que
 const $$ = <T extends Element = HTMLElement>(selector: string): T[] => Array.from(document.querySelectorAll<T>(selector))
 const byText = (selector: string, text: string): HTMLElement =>
 	$$(selector).find((el) => el.textContent?.trim() === text) as HTMLElement
+/** An element's inline style as `a: 1; b: 2`, whatever trailing semicolon or spacing the framework wrote. */
+const styleOf = (el: Element | undefined): string =>
+	(el?.getAttribute("style") ?? "").split(";").map((d) => d.trim()).filter(Boolean).join("; ")
 const keydown = (el: Element, key: string): void => void el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
 const pointerdown = (el: Element): void => void el.dispatchEvent(new Event("pointerdown", { bubbles: true }))
 /** A pointer arriving: `pointerover` too, because React builds its enter and leave events from over and out. */
@@ -2466,6 +2484,132 @@ export function defineUiConformanceSuite(adapterName: string, h: UiHarness): voi
 				await h.settle()
 				await new Promise((r) => setTimeout(r, 30))
 				await expectAccessible("open tooltip")
+			})
+		})
+
+		describe("Layout", () => {
+			it("a Box turns system props into variables and tokens, one per breakpoint", async () => {
+				mount(h.layout({}, log))
+				await h.settle()
+				const box = $("#box")
+				expect(box.classList.contains("omni-box")).toBe(true)
+				const tokens = box.dataset["sx"]?.split(" ") ?? []
+				expect(tokens.sort()).toEqual(["bgcolor@xs", "display@md", "display@xs", "mx@xs", "p@xs"])
+				const style = box.getAttribute("style") ?? ""
+				expect(style).toContain("--_sx-p-xs: calc(var(--omni-spacing) * 2)")
+				expect(style).toContain("--_sx-mx-xs: auto")
+				expect(style).toContain("--_sx-display-xs: none")
+				expect(style).toContain("--_sx-display-md: flex")
+				expect(style).toContain("--_sx-bgcolor-xs: var(--omni-palette-primary-main)")
+			})
+
+			it("a Container carries its width options", async () => {
+				mount(h.layout({}, log))
+				await h.settle()
+				const container = $("#container")
+				expect(container.classList.contains("omni-container")).toBe(true)
+				expect(container.dataset["maxWidth"]).toBe("sm")
+				expect(container.hasAttribute("data-disable-gutters")).toBe(true)
+			})
+
+			it("a Grid container and its items carry columns, offsets and gaps", async () => {
+				mount(h.layout({}, log))
+				await h.settle()
+				const grid = $("#grid")
+				expect(grid.hasAttribute("data-container")).toBe(true)
+				expect(grid.dataset["sx"]).toBe("spacing@xs")
+				expect(grid.getAttribute("style")).toContain("--_spacing-xs: calc(var(--omni-spacing) * 2)")
+				expect($("#g1").dataset["sx"]).toBe("size@xs size@md")
+				expect(styleOf($("#g1"))).toBe("--_size-xs: 12; --_size-md: 6")
+				expect($("#g2").dataset["sx"]).toBe("size@xs offset@xs")
+				expect(styleOf($("#g2"))).toBe("--_size-xs: 6; --_offset-xs: 2")
+			})
+
+			it("a Stack carries its direction, gap and divider", async () => {
+				mount(h.layout({}, log))
+				await h.settle()
+				const stack = $("#stack")
+				expect(stack.classList.contains("omni-stack")).toBe(true)
+				expect(stack.dataset["direction"]).toBe("row")
+				expect(stack.hasAttribute("data-divider")).toBe(true)
+				expect(stack.getAttribute("style")).toContain("--_direction-xs: row")
+				expect(stack.getAttribute("style")).toContain("--_spacing-xs: calc(var(--omni-spacing) * 1)")
+			})
+
+			it("an ImageList is a list of cells with spans, images and a captioned bar", async () => {
+				mount(h.layout({}, log))
+				await h.settle()
+				const list = $("#images")
+				expect(list.tagName).toBe("UL")
+				expect(list.getAttribute("role")).toBe("list")
+				expect(list.dataset["variant"]).toBe("quilted")
+				expect(styleOf(list)).toBe("--_cols: 3; --_gap: 8px; --_row: 100px")
+				const items = $$(".omni-image-list__item")
+				expect(items).toHaveLength(2)
+				expect(items.every((i) => i.getAttribute("role") === "listitem")).toBe(true)
+				expect(styleOf(items[0])).toBe("--_span-cols: 2; --_span-rows: 2")
+				expect(items[1]?.hasAttribute("style")).toBe(false)
+				expect(items[0]?.querySelector("img")?.getAttribute("alt")).toBe("Alpha")
+				expect($(".omni-image-list__bar").dataset["position"]).toBe("bottom")
+				expect($(".omni-image-list__bar-title").textContent).toBe("Photo")
+				expect($(".omni-image-list__bar-subtitle").textContent).toBe("Ali")
+				labelled("Info").click()
+				expect(events).toEqual(["click:info"])
+			})
+
+			it("the layout is accessible", async () => {
+				mount(h.layout({}, log))
+				await h.settle()
+				await expectAccessible("layout")
+			})
+		})
+
+		describe("NoSsr and useMediaQuery", () => {
+			const realMatchMedia = window.matchMedia
+			let listeners: Array<() => void> = []
+			let matches = false
+			const install = (): void => {
+				window.matchMedia = ((query: string) => ({
+					media: query,
+					get matches() {
+						return matches
+					},
+					addEventListener: (_: string, l: () => void) => listeners.push(l),
+					removeEventListener: (_: string, l: () => void) => (listeners = listeners.filter((x) => x !== l)),
+				})) as unknown as typeof window.matchMedia
+			}
+			afterEach(() => {
+				window.matchMedia = realMatchMedia
+				listeners = []
+				matches = false
+			})
+
+			it("NoSsr draws its content after mount and drops the fallback", async () => {
+				mount(h.noSsr({}, log))
+				await h.settle()
+				await new Promise((r) => setTimeout(r, 20))
+				await h.settle()
+				expect($("#client").textContent).toBe("Client only")
+				expect(document.querySelector("#fallback")).toBeNull()
+			})
+
+			it("useMediaQuery follows the query: the default first, the real value after mount, then every change", async () => {
+				install()
+				matches = true
+				mount(h.mediaQuery({}, log))
+				await h.settle()
+				expect($("#mq").textContent).toBe("wide")
+				matches = false
+				listeners.forEach((l) => l())
+				await h.settle()
+				expect($("#mq").textContent).toBe("narrow")
+			})
+
+			it("useMediaQuery with no window.matchMedia stays on the default", async () => {
+				;(window as { matchMedia?: unknown }).matchMedia = undefined
+				mount(h.mediaQuery({}, log))
+				await h.settle()
+				expect($("#mq").textContent).toBe("narrow")
 			})
 		})
 	})

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, type Type } from "@angular/core"
+import { ChangeDetectionStrategy, Component, computed, signal, type Type } from "@angular/core"
 import { TestBed, type ComponentFixture } from "@angular/core/testing"
 import { defineUiConformanceSuite, type UiHarness } from "@omnifront/conformance"
 import {
@@ -86,6 +86,7 @@ import {
 	OmniTabPanel,
 	OmniTextField,
 } from "../src"
+import { OmniBox, OmniContainer, OmniGrid, OmniImageList, OmniImageListItem, OmniImageListItemBar, OmniNoSsr, OmniStack, injectMediaQuery } from "../src"
 import { settle } from "./helpers"
 
 type Log = (event: string) => void
@@ -811,6 +812,58 @@ interface View {
 
 const live = new Set<ComponentFixture<unknown>>()
 
+@Component({
+	standalone: true,
+	imports: [OmniBox, OmniContainer, OmniGrid, OmniStack, OmniImageList, OmniImageListItem, OmniImageListItemBar],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div omni-box id="box" [p]="2" mx="auto" [display]="{ xs: 'none', md: 'flex' }" bgcolor="primary.main">Box</div>
+		<div omni-container id="container" maxWidth="sm" disableGutters>Container</div>
+		<div omni-grid id="grid" container [spacing]="2">
+			<div omni-grid id="g1" [size]="{ xs: 12, md: 6 }">Left</div>
+			<div omni-grid id="g2" [size]="6" [offset]="2">Right</div>
+		</div>
+		<div omni-stack id="stack" direction="row" [spacing]="1" divider><span>A</span><span>B</span></div>
+		<ul omni-image-list id="images" variant="quilted" [cols]="3" [gap]="8" [rowHeight]="100">
+			<li omni-image-list-item [cols]="2" [rows]="2">
+				<img src="a.png" alt="Alpha" />
+				<div omni-image-list-item-bar title="Photo" subtitle="Ali"><button omniBarAction aria-label="Info" (click)="log('click:info')">i</button></div>
+			</li>
+			<li omni-image-list-item><img src="b.png" alt="Beta" /></li>
+		</ul>
+	`,
+})
+class LayoutView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+}
+
+@Component({
+	standalone: true,
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `<output id="mq">{{ wide() ? "wide" : "narrow" }}</output>`,
+})
+class MediaQueryView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+	private readonly query = computed(() => (this.p()["query"] as string | undefined) ?? "(min-width: 900px)")
+	protected readonly wide = injectMediaQuery(this.query, { defaultMatches: false })
+}
+
+@Component({
+	standalone: true,
+	imports: [OmniNoSsr],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<ng-template #loading><span id="fallback">Loading</span></ng-template>
+		<span *omniNoSsr="true; fallback: loading" id="client">Client only</span>
+	`,
+})
+class NoSsrView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+}
+
 function mountView<T extends View>(component: Type<T>, props: Record<string, unknown>, log: Log) {
 	const fixture = TestBed.createComponent(component)
 	live.add(fixture)
@@ -868,6 +921,9 @@ const harness: UiHarness = {
 	accordionGroup: (props, log) => mountView(AccordionGroupView, props, log),
 	chipDeleteIcon: (_props, log) => mountView(ChipDeleteIconView, {}, log),
 	richTooltip: (_props, log) => mountView(RichTooltipView, {}, log),
+	layout: (_props, log) => mountView(LayoutView, {}, log),
+	mediaQuery: (props, log) => mountView(MediaQueryView, props, log),
+	noSsr: (_props, log) => mountView(NoSsrView, {}, log),
 	tabs: (props, log) => mountView(TabsView, props, log),
 	settle: async () => {
 		for (const fixture of live) await settle(fixture)

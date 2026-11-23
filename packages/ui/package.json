@@ -48,6 +48,7 @@
 			}
 		},
 		"./styles.css": "./dist/styles.css",
+		"./layout.css": "./dist/layout.css",
 		"./baseline.css": "./dist/baseline.css",
 		"./tokens.css": "./dist/tokens.css",
 		"./button.css": "./dist/button.css",
