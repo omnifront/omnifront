@@ -1,0 +1,98 @@
+@layer omnifront {
+	.omni-box { box-sizing: border-box; }
+
+	.omni-container {
+		box-sizing: border-box;
+		display: block;
+		width: 100%;
+		margin-inline: auto;
+		padding-inline: 16px;
+	}
+	@media (min-width: 600px) {
+		.omni-container { padding-inline: 24px; }
+	}
+	.omni-container[data-disable-gutters] { padding-inline: 0; }
+	.omni-container[data-max-width="none"] { max-width: none; }
+
+	/* A grid of --_columns columns (12 by default). The gap is the grid's own, so nested grids need no arithmetic. */
+	.omni-grid { box-sizing: border-box; min-width: 0; }
+	.omni-grid[data-container] {
+		/* Its own, so a grid nested in one with other `columns` does not inherit them. */
+		--_columns: 12;
+		display: grid;
+		grid-template-columns: repeat(var(--_columns, 12), minmax(0, 1fr));
+	}
+	/* A child with no size (at the smallest width) takes the whole row. Low specificity: any size rule wins. */
+	:where(.omni-grid[data-container]) > :not([data-sx*="size@xs"]) { grid-column: 1 / -1; }
+
+	.omni-stack { display: flex; flex-direction: column; box-sizing: border-box; }
+	.omni-stack[data-divider] > * + * { border-block-start: 1px solid var(--omni-palette-divider); }
+	.omni-stack[data-divider][data-direction^="row"] > * + * { border-block-start: 0; border-inline-start: 1px solid var(--omni-palette-divider); }
+
+	.omni-image-list {
+		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: repeat(var(--_cols, 2), 1fr);
+		grid-auto-rows: var(--_row, 164px);
+		gap: var(--_gap, 4px);
+		margin: 0;
+		padding: 0;
+		overflow-y: auto;
+		list-style: none;
+	}
+	.omni-image-list[data-variant="masonry"] {
+		display: block;
+		column-count: var(--_cols, 2);
+		column-gap: var(--_gap, 4px);
+		overflow: visible;
+	}
+	.omni-image-list[data-variant="woven"] { grid-auto-rows: auto; }
+	.omni-image-list__item {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		overflow: hidden;
+		grid-column: span var(--_span-cols, 1);
+		grid-row: span var(--_span-rows, 1);
+	}
+	/* The picture fills the cell and gives way to a bar below it; in an `auto` row it keeps its shape. */
+	.omni-image-list__item > img {
+		display: block;
+		flex: 1 1 auto;
+		width: 100%;
+		min-height: 0;
+		object-fit: cover;
+	}
+	.omni-image-list[data-variant="masonry"] .omni-image-list__item {
+		break-inside: avoid;
+		margin-bottom: var(--_gap, 4px);
+		grid-column: auto;
+		grid-row: auto;
+	}
+	.omni-image-list[data-variant="masonry"] .omni-image-list__item > img { flex: none; height: auto; }
+	.omni-image-list[data-variant="woven"] .omni-image-list__item { aspect-ratio: 1; }
+	.omni-image-list[data-variant="woven"] .omni-image-list__item:nth-child(4n+1),
+	.omni-image-list[data-variant="woven"] .omni-image-list__item:nth-child(4n+4) { aspect-ratio: 3 / 4; }
+
+	.omni-image-list__bar {
+		position: absolute;
+		inset-inline: 0;
+		display: flex;
+		align-items: center;
+		box-sizing: border-box;
+		min-height: 48px;
+		padding-inline: 16px;
+		color: var(--omni-palette-common-white);
+		background: rgba(0, 0, 0, 0.5);
+		font-family: var(--omni-font-family);
+	}
+	.omni-image-list__bar[data-position="bottom"] { bottom: 0; }
+	.omni-image-list__bar[data-position="top"] { top: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent); }
+	.omni-image-list__bar[data-position="below"] { position: static; color: var(--omni-palette-text-primary); background: none; padding-inline: 0; }
+	.omni-image-list__bar-text { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+	.omni-image-list__bar-title { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.omni-image-list__bar-subtitle { font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.8; }
+	.omni-image-list__bar-action { flex: 0 0 auto; }
+	.omni-image-list__bar[data-action-position="left"] .omni-image-list__bar-action { order: -1; }
+}

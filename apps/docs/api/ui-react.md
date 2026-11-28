@@ -347,3 +347,42 @@ A floating button that fans out actions (`SpeedDialProps`: `ariaLabel` (required
 Keeps one Accordion open (`AccordionGroupProps`: `value` / `defaultValue` (a string, or a list with `multiple`), `onChange(event, value)`, `multiple`). Give each Accordion a `value`.
 
 `Chip` takes `deleteIcon` (a node that replaces the cross and keeps its role); `Tooltip` takes `arrow`, `enterTouchDelay` (default 700 ms) and `leaveTouchDelay` (default 1500 ms): a held finger opens it, a short tap does nothing.
+
+## Wave 4a: layout
+
+### `Box`, `Container`
+
+```tsx
+<Box p={{ xs: 1, md: 3 }} bgcolor="primary.main" color="primary.contrastText">…</Box>
+<Container maxWidth="sm">…</Container>
+```
+
+`Box` (`BoxProps`: the system props and `component`) is an element styled from the theme. `Container` (`ContainerProps`: `maxWidth` (default `lg`), `fixed`, `disableGutters`, `component`) centres content.
+
+### `Grid`, `Stack`
+
+```tsx
+<Grid container spacing={2}><Grid size={{ xs: 12, md: 6 }}>…</Grid></Grid>
+<Stack direction={{ xs: "column", sm: "row" }} spacing={2}>…</Stack>
+```
+
+`Grid` (`GridProps`: `container`, `size`, `offset`, `spacing`, `rowSpacing`, `columnSpacing`, `columns`, `component`): a child with no `size` takes the whole row. `Stack` (`StackProps`: `direction`, `spacing`, `divider`, `component`); `divider` needs a plain `direction`.
+
+### `ImageList`, `ImageListItem`, `ImageListItemBar`
+
+```tsx
+<ImageList cols={3} gap={8}>
+	<ImageListItem><img src={url} alt="Harbour" /><ImageListItemBar title="Harbour" /></ImageListItem>
+</ImageList>
+```
+
+`ImageListProps`: `variant`, `cols`, `gap`, `rowHeight`. `ImageListItemProps`: `cols`, `rows`. `ImageListItemBarProps`: `title`, `subtitle`, `actionIcon`, `position`, `actionPosition`.
+
+### `NoSsr`, `useMediaQuery`
+
+```tsx
+<NoSsr fallback={<Skeleton />}><Chart /></NoSsr>
+const wide = useMediaQuery((theme) => theme.breakpoints.up("md"))
+```
+
+`NoSsr` (`NoSsrProps`: `fallback`, `defer`) draws its children after mount. `useMediaQuery(query, options)` (`UseMediaQueryOptions`: `defaultMatches`, `noSsr`) takes a string or a function of the theme; the server and the hydration pass see `defaultMatches`.

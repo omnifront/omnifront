@@ -241,3 +241,30 @@ As in React. `ListItem` and `ListItemButton` take `align-items="flex-start"`.
 Props `value` / `defaultValue`, `multiple`; `@change(event, value)` or `v-model:value`. Give each `Accordion` a `value`.
 
 `Chip` has a `deleteIcon` slot; `Tooltip` has `arrow`, `enterTouchDelay` and `leaveTouchDelay`.
+
+## Wave 4a: layout
+
+### `Box`, `Container`
+
+```vue
+<Box :p="{ xs: 1, md: 3 }" bgcolor="primary.main" color="primary.contrastText">…</Box>
+<Container max-width="sm">…</Container>
+```
+
+`Box` reads the system props from its attributes (`align-items` and `alignItems` both work) and takes `component`. Bind numbers with `:`. `Container`: `maxWidth` (default `lg`), `fixed`, `disableGutters`, `component`.
+
+### `Grid`, `Stack`
+
+`Grid`: `container`, `size`, `offset`, `spacing`, `rowSpacing`, `columnSpacing`, `columns`, `component`; a child with no `size` takes the whole row. `Stack`: `direction`, `spacing`, `divider` (needs a plain `direction`), `component`.
+
+### `ImageList`, `ImageListItem`, `ImageListItemBar`
+
+`ImageList`: `variant`, `cols`, `gap`, `rowHeight`. `ImageListItem`: `cols`, `rows`. `ImageListItemBar`: `title`, `subtitle`, `position`, `actionPosition`, and an `actionIcon` slot.
+
+### `NoSsr`, `useMediaQuery`
+
+```ts
+const wide = useMediaQuery((theme) => theme.breakpoints.up("md"))
+```
+
+`NoSsr` draws its default slot after mount and the `fallback` slot until then; `defer` waits for the first paint. `useMediaQuery(query, options)` (`UseMediaQueryOptions`: `defaultMatches`, `noSsr`) returns a ref; the query is a string, a function of the theme (a getter works too) or a ref.

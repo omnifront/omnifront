@@ -5,7 +5,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
-const { createTheme, themeToCss } = await import(pathToFileURL(join(root, "dist/index.js")).href)
+const { createTheme, themeToCss, layoutCss } = await import(pathToFileURL(join(root, "dist/index.js")).href)
 
 const out = join(root, "dist")
 mkdirSync(out, { recursive: true })
@@ -18,7 +18,9 @@ const dir = join(root, "src/styles")
 const files = readdirSync(dir).filter((f) => f.endsWith(".css")).sort()
 const parts = []
 for (const f of files) {
-	const css = readFileSync(join(dir, f), "utf8")
+	let css = readFileSync(join(dir, f), "utf8")
+	// The responsive rules of Box, Grid and Stack come from code, so a theme with other breakpoints can make its own.
+	if (f === "layout.css") css += `@layer omnifront {\n${layoutCss()}\n}\n`
 	writeFileSync(join(out, f), css)
 	parts.push(css)
 }
