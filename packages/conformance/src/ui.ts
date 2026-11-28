@@ -254,7 +254,11 @@ export interface UiHarness {
 	 * `click:info`); the second holds `<img alt="Beta">`.
 	 */
 	layout(props: Record<string, never>, log: (event: string) => void): UiHandle
-	/** A `<output id="mq">` that says `wide` when `useMediaQuery(query, { defaultMatches: false })` matches (default query `(min-width: 900px)`) and `narrow` when not. */
+	/**
+	 * A `<output id="mq">` that says `wide` when `useMediaQuery(query, { defaultMatches: false })` matches
+	 * (default query `(min-width: 900px)`) and `narrow` when not; and an `<output id="mq-theme">` saying
+	 * the same for the theme function `(theme) => theme.breakpoints.up("lg")`.
+	 */
 	mediaQuery(props: { query?: string }, log: (event: string) => void): UiHandle
 	/** A NoSsr with the fallback `<span id="fallback">Loading</span>` and the content `<span id="client">Client only</span>`. */
 	noSsr(props: Record<string, never>, log: (event: string) => void): UiHandle
@@ -2603,6 +2607,18 @@ export function defineUiConformanceSuite(adapterName: string, h: UiHarness): voi
 				listeners.forEach((l) => l())
 				await h.settle()
 				expect($("#mq").textContent).toBe("narrow")
+			})
+
+			it("useMediaQuery takes a function of the theme", async () => {
+				const asked: string[] = []
+				install()
+				const fake = window.matchMedia
+				window.matchMedia = ((query: string) => (asked.push(query), fake(query))) as typeof window.matchMedia
+				matches = true
+				mount(h.mediaQuery({}, log))
+				await h.settle()
+				expect(asked).toContain("(min-width:1200px)")
+				expect($("#mq-theme").textContent).toBe("wide")
 			})
 
 			it("useMediaQuery with no window.matchMedia stays on the default", async () => {

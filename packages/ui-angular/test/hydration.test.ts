@@ -16,6 +16,11 @@ import {
 	OmniTextField,
 	OmniThemeProvider,
 	createTheme,
+	OmniBox,
+	OmniGrid,
+	OmniNoSsr,
+	OmniStack,
+	injectMediaQuery,
 } from "../src"
 import { zonelessProviders } from "./compat"
 
@@ -82,5 +87,61 @@ describe("hydration", () => {
 		expect(document.querySelector('[role="dialog"]')).not.toBeNull()
 		expect(document.querySelector('[role="menu"]')).not.toBeNull()
 		ref.destroy()
+	})
+})
+
+/** A window that matches every query, to tell the browser's answer apart from the server's default. */
+const matchEverything = () => {
+	const real = window.matchMedia
+	window.matchMedia = (() => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
+	return () => void (window.matchMedia = real)
+}
+
+class LayoutApp {
+	readonly wide = injectMediaQuery("(min-width: 900px)")
+}
+Component({
+	standalone: true,
+	selector: "app-root",
+	imports: [OmniBox, OmniGrid, OmniStack, OmniNoSsr],
+	template: `
+		<div omni-box [p]="{ xs: 1, md: 2 }">Box</div>
+		<div omni-grid container [spacing]="2"><div omni-grid [size]="6">Half</div></div>
+		<div omni-stack direction="row" [spacing]="1"><span>A</span></div>
+		<ng-template #loading><span id="fallback">Loading</span></ng-template>
+		<span *omniNoSsr="true; fallback: loading" id="client">Client only</span>
+		<output>{{ wide() ? "wide" : "narrow" }}</output>
+	`,
+})(LayoutApp)
+
+describe("hydration: layout", () => {
+	it("NoSsr and injectMediaQuery hydrate the server's answer first, then show the browser's", async () => {
+		const restore = matchEverything()
+		const html = await renderApplication(
+			(context: BootstrapContext) =>
+				bootstrapApplication(LayoutApp, { providers: [...zonelessProviders(), provideServerRendering(), provideClientHydration()] }, context),
+			{ document: "<app-root></app-root>" },
+		)
+		expect(html).toContain("Loading")
+		expect(html).not.toContain("Client only")
+		expect(html).toContain("narrow")
+		document.body.innerHTML = new DOMParser().parseFromString(html, "text/html").body.innerHTML
+		const serverBox = document.querySelector(".omni-box")
+		const error = vi.spyOn(console, "error").mockImplementation(() => {})
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+
+		const ref = await bootstrapApplication(LayoutApp, { providers: [...zonelessProviders(), provideClientHydration()] })
+		await ref.whenStable()
+		await new Promise((r) => setTimeout(r, 50))
+		await ref.whenStable()
+
+		expect(error).not.toHaveBeenCalled()
+		expect(warn).not.toHaveBeenCalled()
+		expect(document.querySelector(".omni-box")).toBe(serverBox)
+		expect(document.querySelector("#client")?.textContent).toBe("Client only")
+		expect(document.querySelector("#fallback")).toBeNull()
+		expect(document.querySelector("output")?.textContent).toBe("wide")
+		ref.destroy()
+		restore()
 	})
 })

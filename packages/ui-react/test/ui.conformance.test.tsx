@@ -488,7 +488,13 @@ function AccordionGroupView({ multiple, log }: { multiple: boolean | undefined; 
 
 function MediaQueryView({ query }: { query?: string | undefined }) {
 	const wide = useMediaQuery(query ?? "(min-width: 900px)", { defaultMatches: false })
-	return <output id="mq">{wide ? "wide" : "narrow"}</output>
+	const large = useMediaQuery((theme) => theme.breakpoints.up("lg"))
+	return (
+		<>
+			<output id="mq">{wide ? "wide" : "narrow"}</output>
+			<output id="mq-theme">{large ? "wide" : "narrow"}</output>
+		</>
+	)
 }
 
 const harness: UiHarness = {

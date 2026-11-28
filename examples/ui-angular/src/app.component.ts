@@ -33,6 +33,7 @@ import {
 } from "@omnifront/ui-angular"
 import { DisplayComponent } from "./display.component"
 import { FeedbackComponent } from "./feedback.component"
+import { LayoutComponent } from "./layout.component"
 
 // The same page exists for React and Vue (examples/ui-react, examples/ui-vue). The URL sets the
 // starting state (?scheme=dark&theme=brand&open=dialog&tab=queries) so the three can be compared
@@ -81,10 +82,13 @@ const standard = createTheme()
 		OmniTabPanel,
 		DisplayComponent,
 		FeedbackComponent,
+		LayoutComponent,
 	],
 	template: `
 		<omni-theme-provider [theme]="custom() ? brand : standard" [colorScheme]="mode()" global>
-			@if (feedbackView) {
+			@if (layoutView) {
+				<app-layout />
+			} @else if (feedbackView) {
 				<app-feedback />
 			} @else if (displayView) {
 				<app-display />
@@ -280,6 +284,7 @@ const standard = createTheme()
 export class AppComponent implements AfterViewInit {
 	readonly displayView = params.get("view") === "display"
 	readonly feedbackView = params.get("view") === "feedback"
+	readonly layoutView = params.get("view") === "layout"
 	readonly brand = brand
 	readonly standard = standard
 	readonly modes = ["light", "dark", "system"] as const

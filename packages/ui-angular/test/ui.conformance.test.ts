@@ -841,13 +841,14 @@ class LayoutView {
 @Component({
 	standalone: true,
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `<output id="mq">{{ wide() ? "wide" : "narrow" }}</output>`,
+	template: `<output id="mq">{{ wide() ? "wide" : "narrow" }}</output><output id="mq-theme">{{ large() ? "wide" : "narrow" }}</output>`,
 })
 class MediaQueryView {
 	p = signal<Record<string, unknown>>({})
 	log: Log = () => {}
 	private readonly query = computed(() => (this.p()["query"] as string | undefined) ?? "(min-width: 900px)")
 	protected readonly wide = injectMediaQuery(this.query, { defaultMatches: false })
+	protected readonly large = injectMediaQuery((theme) => theme.breakpoints.up("lg"))
 }
 
 @Component({

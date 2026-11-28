@@ -577,7 +577,8 @@ const MediaQueryView = defineComponent({
 	props: { query: { type: String, default: undefined } },
 	setup(props) {
 		const wide = useMediaQuery(() => props.query ?? "(min-width: 900px)", { defaultMatches: false })
-		return () => h("output", { id: "mq" }, wide.value ? "wide" : "narrow")
+		const large = useMediaQuery((theme) => theme.breakpoints.up("lg"))
+		return () => [h("output", { id: "mq" }, wide.value ? "wide" : "narrow"), h("output", { id: "mq-theme" }, large.value ? "wide" : "narrow")]
 	},
 })
 

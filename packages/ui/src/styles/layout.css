@@ -17,12 +17,13 @@
 	/* A grid of --_columns columns (12 by default). The gap is the grid's own, so nested grids need no arithmetic. */
 	.omni-grid { box-sizing: border-box; min-width: 0; }
 	.omni-grid[data-container] {
+		/* Its own, so a grid nested in one with other `columns` does not inherit them. */
+		--_columns: 12;
 		display: grid;
 		grid-template-columns: repeat(var(--_columns, 12), minmax(0, 1fr));
 	}
-	/* Children with no size take the whole row; a sized Grid (same specificity, later in the file) overrides this. */
-	.omni-grid[data-container] > * { grid-column: 1 / -1; }
-	.omni-grid[data-container] > .omni-grid[data-sx] { grid-column: auto; }
+	/* A child with no size (at the smallest width) takes the whole row. Low specificity: any size rule wins. */
+	:where(.omni-grid[data-container]) > :not([data-sx*="size@xs"]) { grid-column: 1 / -1; }
 
 	.omni-stack { display: flex; flex-direction: column; box-sizing: border-box; }
 	.omni-stack[data-divider] > * + * { border-block-start: 1px solid var(--omni-palette-divider); }
@@ -48,16 +49,19 @@
 	.omni-image-list[data-variant="woven"] { grid-auto-rows: auto; }
 	.omni-image-list__item {
 		position: relative;
-		display: block;
+		display: flex;
+		flex-direction: column;
 		min-width: 0;
 		overflow: hidden;
 		grid-column: span var(--_span-cols, 1);
 		grid-row: span var(--_span-rows, 1);
 	}
+	/* The picture fills the cell and gives way to a bar below it; in an `auto` row it keeps its shape. */
 	.omni-image-list__item > img {
 		display: block;
+		flex: 1 1 auto;
 		width: 100%;
-		height: 100%;
+		min-height: 0;
 		object-fit: cover;
 	}
 	.omni-image-list[data-variant="masonry"] .omni-image-list__item {
@@ -66,7 +70,7 @@
 		grid-column: auto;
 		grid-row: auto;
 	}
-	.omni-image-list[data-variant="masonry"] .omni-image-list__item > img { height: auto; }
+	.omni-image-list[data-variant="masonry"] .omni-image-list__item > img { flex: none; height: auto; }
 	.omni-image-list[data-variant="woven"] .omni-image-list__item { aspect-ratio: 1; }
 	.omni-image-list[data-variant="woven"] .omni-image-list__item:nth-child(4n+1),
 	.omni-image-list[data-variant="woven"] .omni-image-list__item:nth-child(4n+4) { aspect-ratio: 3 / 4; }

@@ -337,9 +337,17 @@ Box، Container، Grid، Stack، ImageList (با ImageListItem و ImageListItemB
 - **`*omniNoSsr` در Angular یک مقدار می‌خواهد:** `*omniNoSsr="true; fallback: tpl"` (ریزنحو نمی‌تواند با `;` شروع شود). جایگزینی در `afterNextRender` است، پس روی سرور و هنگام hydrate همان fallback دیده می‌شود.
 - **`createMediaQuery` یک ماشین است** (`defaultMatches` برای سرور و hydrate، `attach()` فقط در مرورگر، `noSsr` برای برنامه‌هایی که هیچ‌وقت روی سرور رندر نمی‌شوند). `useMediaQuery` پرسش را به‌صورت رشته یا تابعی از theme می‌پذیرد.
 
-**آزمون:** ۹ سناریوی تازه‌ی conformance در هر فریم‌ورک (Box، Container، Grid، Stack، ImageList، axe، NoSsr، `useMediaQuery` با و بدون `matchMedia`)؛ `ui` ۲۰۰ آزمون، `ui-react` ۲۶۳، `ui-vue` ۲۶۲، `ui-angular` ۲۴۰. اندازه‌ها (gzip): `ui` ۱۸٫۹۷KB، `styles.css` ۱۹٫۷۳KB (سقف به ۲۲KB رفت)، `ui-react` ۱۴٫۷۵KB، `ui-vue` ۱۹٫۲۴KB، `ui-angular` ۲۹٫۱۸KB.
+**آنچه مرورگر واقعی نشان داد** (و jsdom نمی‌دید):
 
-**انجام‌نشده:** صفحه‌ی مثال `?view=layout` و آزمون‌های Playwright (چیدمان واقعی، مقایسه‌ی تصویری، media query واقعی) و آزمون hydration برای NoSsr.
+- **Grid:** قاعده‌ی «فرزند بدون `size` کل سطر» خاص‌تر از قاعده‌های `size` بود و آن‌ها را بی‌اثر می‌کرد. حالا کم‌ارزش است (`:where`)، `size` هر دو سر `grid-column` را می‌نویسد، و `offset` خاص‌تر است تا `size` یک نقطه‌ی شکست بزرگ‌تر آن را پاک نکند. `--_columns` روی هر container از نو تعریف می‌شود تا grid تو در تو ستون‌های والد را به ارث نبرد.
+- **ImageList:** تصویر با `height: 100%` نوار `below` را از سلول بیرون می‌راند؛ سلول حالا ستون flex است و تصویر جا می‌دهد.
+- **`useMediaQuery` در Vue با تابع theme خطا می‌داد:** `toValue` تابع را به‌جای getter صدا می‌زد، بدون theme. conformance حالا شکل تابعی را هم در هر سه فریم‌ورک می‌سنجد.
+
+**محدودیت پذیرفته‌شده:** خط `Stack divider` لبه‌ی آغازین فرزند بعدی است، نه وسط فاصله (مثل `divide-*` در Tailwind، برخلاف MUI). وسط‌چینی یا padding فرزند را می‌نوشت یا روی عنصرهای جایگزین (`img`، `input`) کار نمی‌کرد.
+
+**آزمون:** ۱۰ سناریوی تازه‌ی conformance در هر فریم‌ورک؛ یک آزمون hydration برای NoSsr، `useMediaQuery` و چیدمان در هر سه؛ `ui` ۲۰۰ آزمون، `ui-react` ۲۶۵، `ui-vue` ۲۶۴، `ui-angular` ۲۴۲. مثال‌ها صفحه‌ی `?view=layout` گرفتند و Playwright به ۲۶۶ آزمون در هر موتور (۷۹۸ در سه موتور، همه سبز) رسید: ۱۳ آزمون چیدمان واقعی در هر فریم‌ورک، مقایسه‌ی تصویری (روشن، تیره، برند، RTL، باریک، پهن) و axe. اندازه‌ها (gzip): `ui` ۱۸٫۹۸KB، `styles.css` ۱۹٫۷۵KB (سقف به ۲۲KB رفت)، `ui-react` ۱۴٫۷۵KB، `ui-vue` ۱۹٫۲۳KB، `ui-angular` ۲۹٫۱۸KB.
+
+با این‌ها ۴الف تمام است؛ ۴ب و ۴ج مانده‌اند.
 
 ## معیار بازبینی
 

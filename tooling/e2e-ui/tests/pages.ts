@@ -33,7 +33,14 @@ export const scenarios = [
 	{ name: "feedback-popover", query: "view=feedback&open=popover" },
 	{ name: "feedback-speeddial", query: "view=feedback&open=speeddial", fullPage: true },
 	{ name: "feedback-tooltip-arrow", query: "view=feedback&open=tooltip-arrow", fullPage: true },
-] as const satisfies ReadonlyArray<{ name: string; query: string; fullPage?: boolean; rtl?: boolean }>
+	// Wave 4a (layout): wide, and narrow enough for every breakpoint to be below `sm`.
+	{ name: "layout", query: "view=layout", fullPage: true },
+	{ name: "layout-dark", query: "view=layout&scheme=dark", fullPage: true },
+	{ name: "layout-brand", query: "view=layout&theme=brand", fullPage: true },
+	{ name: "layout-rtl", query: "view=layout", fullPage: true, rtl: true },
+	{ name: "layout-narrow", query: "view=layout", fullPage: true, width: 420 },
+	{ name: "layout-wide", query: "view=layout", fullPage: true, width: 1300 },
+] as const satisfies ReadonlyArray<{ name: string; query: string; fullPage?: boolean; rtl?: boolean; width?: number }>
 
 export async function open(page: Page, framework: Framework, query: string, options: { rtl?: boolean } = {}): Promise<void> {
 	await page.goto(`http://localhost:${frameworks[framework]}/?${query}`)
@@ -50,6 +57,11 @@ export async function open(page: Page, framework: Framework, query: string, opti
 	if (query.includes("open=popover")) await page.locator(".omni-popover[data-placement]").waitFor()
 	if (query.includes("open=speeddial")) await page.locator('[role="menu"][data-state="open"]').waitFor()
 	if (query.includes("open=select")) await page.locator('[role="listbox"][data-placement]').waitFor()
+	if (query.includes("view=layout")) {
+		await page.getByText("Rendered in the browser").waitFor()
+		// Pictures are data URIs, but still decode asynchronously.
+		await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode())))
+	}
 	await page.evaluate(() => document.fonts.ready)
 	await page.waitForTimeout(300)
 }

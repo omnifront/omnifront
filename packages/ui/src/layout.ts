@@ -276,8 +276,9 @@ export function layoutCss(values: Record<BreakpointName, number> = defaultBreakp
 			rules.push(`.omni-box[data-sx~="${name}@${bp}"]{${def.css.map((p) => `${p}:var(--_sx-${name}-${bp})`).join(";")}}`)
 		}
 		rules.push(
-			`.omni-grid[data-sx~="size@${bp}"]{grid-column-end:span var(--_size-${bp})}`,
-			`.omni-grid[data-sx~="offset@${bp}"]{grid-column-start:calc(var(--_offset-${bp}) + 1)}`,
+			// Both ends, so a size from a larger breakpoint also drops the whole-row default; the offset is more specific, so it stays.
+			`.omni-grid[data-sx~="size@${bp}"]{grid-column:auto / span var(--_size-${bp})}`,
+			`.omni-grid.omni-grid[data-sx~="offset@${bp}"]{grid-column-start:calc(var(--_offset-${bp}) + 1)}`,
 			`.omni-grid[data-sx~="spacing@${bp}"]{gap:var(--_spacing-${bp})}`,
 			`.omni-grid[data-sx~="rspacing@${bp}"]{row-gap:var(--_rspacing-${bp})}`,
 			`.omni-grid[data-sx~="cspacing@${bp}"]{column-gap:var(--_cspacing-${bp})}`,
