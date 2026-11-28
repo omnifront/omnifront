@@ -250,3 +250,27 @@ Parts without state (each is a class and `data-*` attributes, so all three frame
 - `bottomNavigationActionPart`(options). Type: `BottomNavigationActionOptions`.
 - `sortLabelPart`(options) and `tablePaginationState`(options) (the range text and whether previous and next are possible). Types: `SortLabelOptions`, `TablePaginationOptions`, `TablePaginationState`.
 - `avatarGroupState`(count, max, total): how many avatars to draw and the "+N". Type: `AvatarGroupState`.
+
+## Wave 4a: layout
+
+Class names, `data-*` attributes and CSS variables only: `styles.css` (or `layout.css`) does the layout, so the server renders the final page.
+
+### `boxPart`, `extractSystemProps`, `systemPropNames`
+
+`boxPart(options)` turns system props (`p`, `mx`, `gap`, `display`, `width`, `bgcolor`, `color`, ...) into the attributes of a Box. A number for spacing is a multiple of `--omni-spacing`; a number for a size is a fraction (up to 1) or pixels; `bgcolor` and `color` take a palette path (`primary.main`) or a CSS colour. Any value can be one per breakpoint (`{ xs: 1, md: 3 }`). `extractSystemProps(props)` splits a props object into `system` and `rest`; `systemPropNames` lists the system props. Types: `SystemProps`, `BoxOptions`, `Responsive`, `BreakpointName`.
+
+### `containerPart`, `gridPart`, `stackPart`
+
+`containerPart({ maxWidth, fixed, disableGutters })`; `gridPart({ container, size, offset, spacing, rowSpacing, columnSpacing, columns })`, a CSS grid of 12 columns; `stackPart({ direction, spacing, divider })`. Types: `ContainerOptions`, `ContainerMaxWidth`, `GridOptions`, `StackOptions`, `StackDirection`.
+
+### `imageListPart`, `imageListItemPart`, `imageListItemBarPart`
+
+The list (`variant`, `cols`, `gap`, `rowHeight`), a cell (`cols`, `rows` in a `quilted` list) and its caption (`position`, `actionPosition`). Types: `ImageListOptions`, `ImageListItemOptions`, `ImageListItemBarOptions`.
+
+### `layoutCss`, `breakpointNames`, `defaultBreakpointValues`
+
+`layoutCss(values)` writes the media queries that read the responsive values. `styles.css` already holds them for `defaultBreakpointValues` (0, 600, 900, 1200, 1536); a theme with other `breakpoints.values` adds `layoutCss(theme.breakpoints.values)` to its own CSS. `breakpointNames` is `xs` to `xl` in order.
+
+### `createMediaQuery`
+
+`createMediaQuery({ query, defaultMatches, noSsr, matchMedia })`: whether a media query matches, as a `Subscribable`. The server and the first client render see `defaultMatches`; `attach()` (browser only) reads the real value and follows changes. A leading `@media` in the query is dropped. Types: `MediaQuery`, `MediaQueryProps`, `MediaQueryState`.

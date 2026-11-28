@@ -297,3 +297,46 @@ Inputs `value`, `defaultValue`, `multiple`; outputs `valueChange` and `changed` 
 An element with `omniChipDeleteIcon` inside an `omni-chip` replaces the cross of its delete icon. `OmniTooltip` takes a string or a `TemplateRef` (for markup), `tooltipArrow`, `tooltipEnterTouchDelay` and `tooltipLeaveTouchDelay`.
 
 The injection tokens the parts use to find their parent are exported for custom parts: `OMNI_ACCORDION_GROUP`, `OMNI_STEPPER`, `OMNI_BOTTOM_NAVIGATION` and `OMNI_SPEED_DIAL`. The close reasons are `SnackbarCloseReason` (`timeout`, `outsidePress`, `escapeKeyDown`, `programmatic`), `SnackbarCloseEvent`, `DrawerCloseReason` and `PopoverCloseReason`.
+
+## Wave 4a: layout
+
+### `OmniBox`, `OmniContainer`
+
+```html
+<div omni-box [p]="{ xs: 1, md: 3 }" bgcolor="primary.main" color="primary.contrastText">…</div>
+<div omni-container maxWidth="sm">…</div>
+```
+
+`omni-box` has one input per system prop. `omni-container`: `maxWidth` (default `lg`), `fixed`, `disableGutters`.
+
+### `OmniGrid`, `OmniStack`
+
+```html
+<div omni-grid container [spacing]="2"><div omni-grid [size]="{ xs: 12, md: 6 }">…</div></div>
+<div omni-stack direction="row" [spacing]="2">…</div>
+```
+
+`omni-grid`: `container`, `size`, `offset`, `spacing`, `rowSpacing`, `columnSpacing`, `columns`; a child with no `size` takes the whole row. `omni-stack`: `direction`, `spacing`, `divider` (needs a plain `direction`).
+
+### `OmniImageList`, `OmniImageListItem`, `OmniImageListItemBar`
+
+```html
+<ul omni-image-list [cols]="3">
+	<li omni-image-list-item><img src="…" alt="Harbour"><div omni-image-list-item-bar title="Harbour"></div></li>
+</ul>
+```
+
+`ul[omni-image-list]`: `variant`, `cols`, `gap`, `rowHeight`. `li[omni-image-list-item]`: `cols`, `rows`. `div[omni-image-list-item-bar]`: `title`, `subtitle`, `position`, `actionPosition`; mark the action inside it with `omniBarAction`.
+
+### `OmniNoSsr`, `injectMediaQuery`
+
+```html
+<ng-template #waiting>Loading…</ng-template>
+<app-chart *omniNoSsr="true; fallback: waiting" />
+```
+
+```ts
+readonly wide = injectMediaQuery((theme) => theme.breakpoints.up("md"))
+```
+
+`*omniNoSsr` draws its template after the first render in the browser (`omniNoSsrDefer` waits one more frame). `injectMediaQuery(query, options)` (`InjectMediaQueryOptions`: `defaultMatches`, `noSsr`) returns a Signal; call it in an injection context.
