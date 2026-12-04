@@ -349,6 +349,23 @@ Box، Container، Grid، Stack، ImageList (با ImageListItem و ImageListItemB
 
 با این‌ها ۴الف تمام است؛ ۴ب و ۴ج مانده‌اند.
 
+### نتیجه‌ی موج ۴ب (2026-12-04)
+
+Modal، Popper، ClickAwayListener و پنج گذار در هر سه فریم‌ورک ساخته شد. تصمیم‌هایی که حین ساخت دقیق‌تر شد یا عوض شد:
+
+- **گذار المان خودش را می‌کشد** (یک `div` دور محتوا) و فرزند را clone نمی‌کند؛ پس هر محتوایی کار می‌کند. در Angular میزبان `display: contents` است و نمی‌شود به آن `div` کلاس یا استایل داد.
+- **`createTransition` دو مرحله دارد:** `setProps` فقط خواسته را ثبت می‌کند و `run(element)` بعد از به‌روز شدن DOM حرکت را شروع می‌کند، تا هیچ تایمر یا callback در حین رندر اجرا نشود. ماشین `data-status` را خودش هم روی المان می‌نویسد، چون نقطه‌ی شروع باید قبل از نقطه‌ی پایان رسم شود.
+- **`appear` پیش‌فرض `true` است جز در Collapse** (مثل MUI). با reduced motion هر حرکت فوری است. `timeout="auto"` ی Grow و `TransitionGroup` نیامدند.
+- **ClickAwayListener:** به‌جای `touchEvent` یک `touch` بولی دارد، چون `pointerdown` لمس را هم پوشش می‌دهد. پوشش آن `display: contents` است و «بیرون» بر اساس DOM است، پس کلیک در portal فرزند بیرون حساب می‌شود (برخلاف MUI در React). یک tick بعد از وصل شدن گوش می‌دهد تا کلیکی که آن را ساخت شمرده نشود.
+- **Modal** همان `createDialog` است به‌علاوه‌ی `modalContentPart` که ویژگی‌های dialog را برمی‌دارد. **Popper** گزینه‌ی گذار ندارد.
+- **Angular AOT:** فراداده‌ی مشترک `@Component` از یک شیء خوانده نمی‌شود. آزمون‌های JIT این را نمی‌دیدند و فقط build مثال‌ها دید.
+
+**آزمون:** ۶ سناریوی تازه‌ی conformance در هر فریم‌ورک و گذارها در آزمون hydration؛ صفحه‌ی `?view=overlay` در مثال‌ها؛ Playwright برای حرکت واقعی میانه‌ی گذار، دور ماندن محتوای خارج‌شده از Tab، Modal، Popper و ClickAwayListener، به‌علاوه‌ی مقایسه‌ی تصویری و axe، در سه موتور. سقف‌های `.size-limit.json` برای `ui*` حدود ۱۵٪ بالاتر از اندازه‌ی فعلی رفتند.
+
+نتیجه: `ui` ۲۱۱ آزمون، `ui-react` ۲۷۱، `ui-vue` ۲۷۰، `ui-angular` ۲۴۸ و Playwright ۹۴۲ آزمون در سه موتور، همه سبز.
+
+۴ج (Autocomplete) مانده است.
+
 ## معیار بازبینی
 
 - اگر موج ۰ نشان داد یک ماشین نمی‌تواند در هر سه فریم‌ورک با قرارداد `Subscribable` و `connect` وصل شود (به‌خصوص Dialog یا Menu در Angular)، این ADR و در صورت لزوم ADR-0001 دوباره باز می‌شوند.

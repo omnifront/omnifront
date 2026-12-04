@@ -34,6 +34,7 @@ import {
 import { DisplayComponent } from "./display.component"
 import { FeedbackComponent } from "./feedback.component"
 import { LayoutComponent } from "./layout.component"
+import { OverlayComponent } from "./overlay.component"
 
 // The same page exists for React and Vue (examples/ui-react, examples/ui-vue). The URL sets the
 // starting state (?scheme=dark&theme=brand&open=dialog&tab=queries) so the three can be compared
@@ -83,10 +84,13 @@ const standard = createTheme()
 		DisplayComponent,
 		FeedbackComponent,
 		LayoutComponent,
+		OverlayComponent,
 	],
 	template: `
 		<omni-theme-provider [theme]="custom() ? brand : standard" [colorScheme]="mode()" global>
-			@if (layoutView) {
+			@if (overlayView) {
+				<app-overlay />
+			} @else if (layoutView) {
 				<app-layout />
 			} @else if (feedbackView) {
 				<app-feedback />
@@ -285,6 +289,7 @@ export class AppComponent implements AfterViewInit {
 	readonly displayView = params.get("view") === "display"
 	readonly feedbackView = params.get("view") === "feedback"
 	readonly layoutView = params.get("view") === "layout"
+	readonly overlayView = params.get("view") === "overlay"
 	readonly brand = brand
 	readonly standard = standard
 	readonly modes = ["light", "dark", "system"] as const

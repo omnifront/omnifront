@@ -268,3 +268,25 @@ const wide = useMediaQuery((theme) => theme.breakpoints.up("md"))
 ```
 
 `NoSsr` draws its default slot after mount and the `fallback` slot until then; `defer` waits for the first paint. `useMediaQuery(query, options)` (`UseMediaQueryOptions`: `defaultMatches`, `noSsr`) returns a ref; the query is a string, a function of the theme (a getter works too) or a ref.
+
+## Wave 4b: overlay utilities
+
+### `Fade`, `Grow`, `Zoom`, `Slide`, `Collapse`
+
+```vue
+<Fade :in="open" unmount-on-exit><Paper>…</Paper></Fade>
+```
+
+Props `in`, `appear`, `timeout`, `unmountOnExit`, `mountOnEnter`, `easing` (`Slide`: `direction`; `Collapse`: `orientation`, `collapsedSize`); events `enter`, `entering`, `entered`, `exit`, `exiting`, `exited`.
+
+### `Modal`
+
+`open` (`v-model:open`), `keepMounted`, `disableEscapeKeyDown`, `hideBackdrop`, `disablePortal`, `role`; `@close(event, reason)`.
+
+### `Popper`
+
+`open`, `anchorEl`, `placement` (default `bottom`), `offset`, `keepMounted`, `disablePortal`.
+
+### `ClickAwayListener`
+
+Props `mouseEvent`, `touch`; `@click-away(event)`.

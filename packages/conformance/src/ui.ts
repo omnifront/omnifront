@@ -262,6 +262,18 @@ export interface UiHarness {
 	mediaQuery(props: { query?: string }, log: (event: string) => void): UiHandle
 	/** A NoSsr with the fallback `<span id="fallback">Loading</span>` and the content `<span id="client">Client only</span>`. */
 	noSsr(props: Record<string, never>, log: (event: string) => void): UiHandle
+	/**
+	 * A Fade, Grow, Zoom, Slide (direction up) and Collapse, in that order, each with timeout 20, `in`
+	 * from props (starts false) and a text "<Name> body"; the Fade logs `entered` and `exited`. Then a
+	 * Fade with timeout 20 and unmountOnExit, same `in`, text "Gone body".
+	 */
+	transitions(props: { in?: boolean }, log: (event: string) => void): UiHandle
+	/** An "Open" button and a Modal (role dialog, aria-label "Share") with text "Share this" and a button "Done". On a close request it logs `close:<reason>` and closes. */
+	modal(props: Record<string, never>, log: (event: string) => void): UiHandle
+	/** A "Toggle" button that opens and closes a Popper anchored to it (placement bottom) with the text "Popper body", and a button "Elsewhere". */
+	popper(props: Record<string, never>, log: (event: string) => void): UiHandle
+	/** A ClickAwayListener (logs `away`) around a div holding a button "Inside"; and a button "Outside" next to it. */
+	clickAway(props: Record<string, never>, log: (event: string) => void): UiHandle
 	/** Wait until the framework has applied pending updates and effects. */
 	settle(): Promise<void>
 }
@@ -2626,6 +2638,114 @@ export function defineUiConformanceSuite(adapterName: string, h: UiHarness): voi
 				mount(h.mediaQuery({}, log))
 				await h.settle()
 				expect($("#mq").textContent).toBe("narrow")
+			})
+		})
+
+		describe("Transitions", () => {
+			const roots = (): HTMLElement[] => $$(".omni-transition")
+			const statuses = (): Array<string | undefined> => roots().map((el) => el.dataset["status"])
+			const wait = async (ms: number): Promise<void> => {
+				await h.settle()
+				await new Promise((r) => setTimeout(r, ms))
+				await h.settle()
+			}
+
+			it("start exited, enter when asked and leave again; unmountOnExit has no content while out", async () => {
+				const handle = mount(h.transitions({}, log))
+				await wait(5)
+				expect(roots().map((el) => el.classList[1])).toEqual(["omni-fade", "omni-grow", "omni-zoom", "omni-slide", "omni-collapse"])
+				expect(statuses()).toEqual(["exited", "exited", "exited", "exited", "exited"])
+				expect(document.body.textContent).not.toContain("Gone body")
+				await handle.set({ in: true })
+				await wait(80)
+				expect(statuses()).toEqual(["entered", "entered", "entered", "entered", "entered", "entered"])
+				expect(events).toEqual(["entered"])
+				expect($(".omni-slide").dataset["direction"]).toBe("up")
+				expect($(".omni-collapse > .omni-collapse__inner").textContent?.trim()).toBe("Collapse body")
+				await handle.set({ in: false })
+				await wait(80)
+				expect(statuses()).toEqual(["exited", "exited", "exited", "exited", "exited"])
+				expect(document.body.textContent).not.toContain("Gone body")
+				expect(events).toEqual(["entered", "exited"])
+			})
+
+			it("starting in: fades appear, a collapse is simply open", async () => {
+				mount(h.transitions({ in: true }, log))
+				await h.settle()
+				expect($(".omni-collapse").dataset["status"]).toBe("entered")
+				await wait(80)
+				expect(statuses().every((s) => s === "entered")).toBe(true)
+				expect(events).toEqual(["entered"])
+			})
+		})
+
+		describe("Modal, Popper and ClickAwayListener", () => {
+			const open = async (name: string): Promise<void> => {
+				const button = byText("button", name)
+				button.focus()
+				button.click()
+				await h.settle()
+				await h.settle()
+			}
+			const later = async (ms = 260): Promise<void> => {
+				await new Promise((r) => setTimeout(r, ms))
+				await h.settle()
+			}
+
+			it("a Modal takes focus, closes on Escape and gives focus back", async () => {
+				mount(h.modal({}, log))
+				await h.settle()
+				await open("Open")
+				const content = $(".omni-modal__content")
+				expect(content.getAttribute("role")).toBe("dialog")
+				expect(content.getAttribute("aria-modal")).toBe("true")
+				expect(content.getAttribute("aria-label")).toBe("Share")
+				expect(content.contains(document.activeElement)).toBe(true)
+				await expectAccessible("open modal")
+				keydown(document.activeElement as Element, "Escape")
+				await later()
+				expect(events).toEqual(["close:escapeKeyDown"])
+				expect($$(".omni-modal")).toHaveLength(0)
+				expect(document.activeElement).toBe(byText("button", "Open"))
+			})
+
+			it("a click beside the content asks a Modal to close", async () => {
+				mount(h.modal({}, log))
+				await h.settle()
+				await open("Open")
+				$(".omni-modal__content").click()
+				expect(events).toEqual([])
+				$(".omni-modal__container").click()
+				await later()
+				expect(events).toEqual(["close:backdropClick"])
+				expect($$(".omni-modal")).toHaveLength(0)
+			})
+
+			it("a Popper is only placed: it appears next to its anchor and goes when closed", async () => {
+				mount(h.popper({}, log))
+				await h.settle()
+				expect($$(".omni-popper")).toHaveLength(0)
+				await open("Toggle")
+				await later(20)
+				const popper = $(".omni-popper")
+				expect(popper.textContent?.trim()).toBe("Popper body")
+				expect(popper.dataset["placement"]).toBe("bottom")
+				expect(popper.hasAttribute("role")).toBe(false)
+				pointerdown(byText("button", "Elsewhere"))
+				await h.settle()
+				expect($$(".omni-popper")).toHaveLength(1)
+				await open("Toggle")
+				expect($$(".omni-popper")).toHaveLength(0)
+			})
+
+			it("a ClickAwayListener reports only presses outside", async () => {
+				mount(h.clickAway({}, log))
+				await later(5)
+				pointerdown(byText("button", "Inside"))
+				expect(events).toEqual([])
+				pointerdown(byText("button", "Outside"))
+				await h.settle()
+				expect(events).toEqual(["away"])
 			})
 		})
 	})

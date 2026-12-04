@@ -5,6 +5,7 @@ import { Accordion, AccordionDetails, AccordionSummary, AppBar, Avatar, Badge, C
 import { ButtonGroup, Checkbox, Fab, IconButton, Radio, RadioGroup, Rating, Slider, Switch, ToggleButton, ToggleButtonGroup } from "../src"
 import { Alert, AlertTitle, AccordionGroup, AvatarGroup, Backdrop, BottomNavigation, BottomNavigationAction, Breadcrumbs, CardActionArea, CircularProgress, Drawer, LinearProgress, Link, ListItemAvatar, Pagination, Popover, Skeleton, Snackbar, SpeedDial, SpeedDialAction, Step, Stepper, TablePagination, TableSortLabel } from "../src"
 import { Box, Container, Grid, ImageList, ImageListItem, ImageListItemBar, NoSsr, Stack, useMediaQuery } from "../src"
+import { ClickAwayListener, Collapse, Fade, Grow, Modal, Popper, Slide, Zoom } from "../src"
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, Select, Tab, TabContext, TabList, TabPanel, TextField } from "../src"
 
 type Log = (event: string) => void
@@ -497,6 +498,29 @@ function MediaQueryView({ query }: { query?: string | undefined }) {
 	)
 }
 
+function ModalView({ log }: { log: Log }) {
+	const [open, setOpen] = useState(false)
+	return (
+		<>
+			<button onClick={() => setOpen(true)}>Open</button>
+			<Modal open={open} role="dialog" aria-label="Share" onClose={(_e, reason) => { log(`close:${reason}`); setOpen(false) }}>
+				<div>Share this <button>Done</button></div>
+			</Modal>
+		</>
+	)
+}
+
+function PopperView() {
+	const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+	return (
+		<>
+			<button onClick={(e) => { const el = e.currentTarget; setAnchor((old) => (old ? null : el)) }}>Toggle</button>
+			<button>Elsewhere</button>
+			<Popper open={anchor !== null} anchorEl={anchor}>Popper body</Popper>
+		</>
+	)
+}
+
 const harness: UiHarness = {
 	button: (props, log) =>
 		mountWith(props, (p) => (
@@ -565,6 +589,24 @@ const harness: UiHarness = {
 	)),
 	mediaQuery: (props) => mountWith(props, (p) => <MediaQueryView query={p.query} />),
 	noSsr: () => mountWith({}, () => <NoSsr fallback={<span id="fallback">Loading</span>}><span id="client">Client only</span></NoSsr>),
+	transitions: (props, log) => mountWith({ in: props.in ?? false }, (p) => (
+		<>
+			<Fade in={p.in} timeout={20} onEntered={() => log("entered")} onExited={() => log("exited")}>Fade body</Fade>
+			<Grow in={p.in} timeout={20}>Grow body</Grow>
+			<Zoom in={p.in} timeout={20}>Zoom body</Zoom>
+			<Slide in={p.in} timeout={20} direction="up">Slide body</Slide>
+			<Collapse in={p.in} timeout={20}>Collapse body</Collapse>
+			<Fade in={p.in} timeout={20} unmountOnExit>Gone body</Fade>
+		</>
+	)),
+	modal: (_props, log) => mountWith({}, () => <ModalView log={log} />),
+	popper: () => mountWith({}, () => <PopperView />),
+	clickAway: (_props, log) => mountWith({}, () => (
+		<>
+			<ClickAwayListener onClickAway={() => log("away")}><div><button>Inside</button></div></ClickAwayListener>
+			<button>Outside</button>
+		</>
+	)),
 	tabs: (props, log) => mountWith(props, (p) => <TabsView selectionFollowsFocus={p.selectionFollowsFocus} log={log} />),
 	settle: async () => void (await act(async () => { await new Promise((r) => setTimeout(r, 0)) })),
 }

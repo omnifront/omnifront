@@ -274,3 +274,17 @@ The list (`variant`, `cols`, `gap`, `rowHeight`), a cell (`cols`, `rows` in a `q
 ### `createMediaQuery`
 
 `createMediaQuery({ query, defaultMatches, noSsr, matchMedia })`: whether a media query matches, as a `Subscribable`. The server and the first client render see `defaultMatches`; `attach()` (browser only) reads the real value and follows changes. A leading `@media` in the query is dropped. Types: `MediaQuery`, `MediaQueryProps`, `MediaQueryState`.
+
+## Wave 4b: overlay utilities
+
+### `createTransition`
+
+`createTransition({ kind, in, appear, timeout, unmountOnExit, mountOnEnter, easing, direction, orientation, collapsedSize, onEnter, onEntering, onEntered, onExit, onExiting, onExited, scheduler })`: `kind` is `fade`, `grow`, `zoom`, `slide` or `collapse`; the state's `status` is `exited`, `entering`, `entered` or `exiting`, and `connect().root` is the element's attributes. `setProps` starts nothing: call `run(element)` after the DOM is updated. Types: `Transition`, `TransitionProps`, `TransitionState`, `TransitionStatus`, `TransitionKind`, `TransitionTimeout`, `SlideDirection`.
+
+### `onClickAway`
+
+`onClickAway(element, handler, { mouseEvent, touch })` calls `handler` for a press outside the element and returns the cleanup. `mouseEvent` is `pointerdown` (default), `click` or `false`. It starts listening on the next tick. Type: `ClickAwayOptions`.
+
+### `modalContentPart`, `popperPart`
+
+`modalContentPart(dialog.connect(), { role, label, labelledBy, describedBy })`: the content of a Modal, which is the Dialog machine without the dialog attributes. `popperPart({ open })`: a box that is only positioned (use `autoPosition`). Type: `ModalOptions`.

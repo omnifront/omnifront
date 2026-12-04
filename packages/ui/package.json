@@ -49,6 +49,8 @@
 		},
 		"./styles.css": "./dist/styles.css",
 		"./layout.css": "./dist/layout.css",
+		"./modal.css": "./dist/modal.css",
+		"./transition.css": "./dist/transition.css",
 		"./baseline.css": "./dist/baseline.css",
 		"./tokens.css": "./dist/tokens.css",
 		"./button.css": "./dist/button.css",

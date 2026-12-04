@@ -40,6 +40,13 @@ export const scenarios = [
 	{ name: "layout-rtl", query: "view=layout", fullPage: true, rtl: true },
 	{ name: "layout-narrow", query: "view=layout", fullPage: true, width: 420 },
 	{ name: "layout-wide", query: "view=layout", fullPage: true, width: 1300 },
+	// Wave 4b (overlay utilities).
+	{ name: "overlay", query: "view=overlay", fullPage: true },
+	{ name: "overlay-dark", query: "view=overlay&scheme=dark", fullPage: true },
+	{ name: "overlay-rtl", query: "view=overlay", fullPage: true, rtl: true },
+	{ name: "overlay-closed", query: "view=overlay&open=closed", fullPage: true },
+	{ name: "overlay-modal", query: "view=overlay&open=modal" },
+	{ name: "overlay-popper", query: "view=overlay&open=popper" },
 ] as const satisfies ReadonlyArray<{ name: string; query: string; fullPage?: boolean; rtl?: boolean; width?: number }>
 
 export async function open(page: Page, framework: Framework, query: string, options: { rtl?: boolean } = {}): Promise<void> {
@@ -61,6 +68,11 @@ export async function open(page: Page, framework: Framework, query: string, opti
 		await page.getByText("Rendered in the browser").waitFor()
 		// Pictures are data URIs, but still decode asynchronously.
 		await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode())))
+	}
+	if (query.includes("view=overlay")) {
+		if (!query.includes("open=closed")) await page.locator('.omni-fade[data-status="entered"]').waitFor()
+		if (query.includes("open=modal")) await page.locator(".omni-modal__content[role='dialog']").waitFor()
+		if (query.includes("open=popper")) await page.locator(".omni-popper[data-placement]").waitFor()
 	}
 	await page.evaluate(() => document.fonts.ready)
 	await page.waitForTimeout(300)
