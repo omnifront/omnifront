@@ -5,6 +5,7 @@ import { Accordion, AccordionDetails, AccordionSummary, AppBar, Avatar, Badge, C
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, Select, Tab, TabContext, TabList, TabPanel, TextField } from "../src"
 import { Alert, AlertTitle, AccordionGroup, AvatarGroup, Backdrop, BottomNavigation, BottomNavigationAction, Breadcrumbs, CardActionArea, CircularProgress, Drawer, LinearProgress, Link, ListItemAvatar, Pagination, Popover, Skeleton, Snackbar, SpeedDial, SpeedDialAction, Step, Stepper, TablePagination, TableSortLabel } from "../src"
 import { Box, Container, Grid, ImageList, ImageListItem, ImageListItemBar, NoSsr, Stack, useMediaQuery } from "../src"
+import { ClickAwayListener, Collapse, Fade, Grow, Modal, Popper, Slide, Zoom } from "../src"
 import { mount, slot } from "./mount"
 
 type Log = (event: string) => void
@@ -582,6 +583,29 @@ const MediaQueryView = defineComponent({
 	},
 })
 
+const ModalView = defineComponent({
+	props: { log: { type: Function, required: true } },
+	setup(props) {
+		const open = ref(false)
+		const log = props.log as Log
+		return () => [
+			h("button", { onClick: () => (open.value = true) }, "Open"),
+			h(Modal, { open: open.value, role: "dialog", "aria-label": "Share", onClose: (_e: unknown, reason: string) => { log(`close:${reason}`); open.value = false } }, slot(h("div", ["Share this ", h("button", "Done")]))),
+		]
+	},
+})
+
+const PopperView = defineComponent({
+	setup() {
+		const anchor = ref<HTMLElement | null>(null)
+		return () => [
+			h("button", { onClick: (e: Event) => (anchor.value = anchor.value ? null : (e.currentTarget as HTMLElement)) }, "Toggle"),
+			h("button", "Elsewhere"),
+			h(Popper, { open: anchor.value !== null, anchorEl: anchor.value }, slot("Popper body")),
+		]
+	},
+})
+
 const harness: UiHarness = {
 	button: (props, log) =>
 		mountWith(props, (p) => h(Button, { variant: p.variant as never, color: p.color as never, loading: p.loading, disabled: p.disabled, href: p.href, onClick: () => log("click") }, slot("Save"))),
@@ -642,6 +666,20 @@ const harness: UiHarness = {
 	]),
 	mediaQuery: (props) => mountWith(props, (p) => h(MediaQueryView, p.query === undefined ? {} : { query: p.query })),
 	noSsr: () => mountWith({}, () => h(NoSsr, null, { default: () => h("span", { id: "client" }, "Client only"), fallback: () => h("span", { id: "fallback" }, "Loading") })),
+	transitions: (props, log) => mountWith({ in: props.in ?? false }, (p) => [
+		h(Fade, { in: p.in, timeout: 20, onEntered: () => log("entered"), onExited: () => log("exited") }, slot("Fade body")),
+		h(Grow, { in: p.in, timeout: 20 }, slot("Grow body")),
+		h(Zoom, { in: p.in, timeout: 20 }, slot("Zoom body")),
+		h(Slide, { in: p.in, timeout: 20, direction: "up" }, slot("Slide body")),
+		h(Collapse, { in: p.in, timeout: 20 }, slot("Collapse body")),
+		h(Fade, { in: p.in, timeout: 20, unmountOnExit: true }, slot("Gone body")),
+	]),
+	modal: (_props, log) => mountWith({}, () => h(ModalView, { log })),
+	popper: () => mountWith({}, () => h(PopperView)),
+	clickAway: (_props, log) => mountWith({}, () => [
+		h(ClickAwayListener, { onClickAway: () => log("away") }, slot(h("div", [h("button", "Inside")]))),
+		h("button", "Outside"),
+	]),
 	tabs: (props, log) => mountWith(props, (p) => h(TabsView, { log, selectionFollowsFocus: p.selectionFollowsFocus ?? false })),
 	settle: async () => {
 		await nextTick()

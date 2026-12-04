@@ -145,3 +145,7 @@ export type {
 	StackOptions,
 	SystemProps,
 } from "./layout"
+export { onClickAway } from "./dom/click-away"
+export type { ClickAwayOptions } from "./dom/click-away"
+export { modalContentPart, popperPart } from "./overlay"
+export type { ModalOptions } from "./overlay"

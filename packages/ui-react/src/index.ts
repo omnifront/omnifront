@@ -83,3 +83,5 @@ export type {
 	StackProps,
 	UseMediaQueryOptions,
 } from "./layout"
+export { Fade, Grow, Zoom, Slide, Collapse, Modal, Popper, ClickAwayListener } from "./overlay"
+export type { TransitionProps, SlideProps, CollapseProps, ModalProps, ModalCloseReason, PopperProps, ClickAwayListenerProps } from "./overlay"

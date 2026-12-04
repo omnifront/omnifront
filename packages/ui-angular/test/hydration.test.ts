@@ -17,6 +17,7 @@ import {
 	OmniThemeProvider,
 	createTheme,
 	OmniBox,
+	OmniFade,
 	OmniGrid,
 	OmniNoSsr,
 	OmniStack,
@@ -103,7 +104,7 @@ class LayoutApp {
 Component({
 	standalone: true,
 	selector: "app-root",
-	imports: [OmniBox, OmniGrid, OmniStack, OmniNoSsr],
+	imports: [OmniBox, OmniGrid, OmniStack, OmniNoSsr, OmniFade],
 	template: `
 		<div omni-box [p]="{ xs: 1, md: 2 }">Box</div>
 		<div omni-grid container [spacing]="2"><div omni-grid [size]="6">Half</div></div>
@@ -111,6 +112,7 @@ Component({
 		<ng-template #loading><span id="fallback">Loading</span></ng-template>
 		<span *omniNoSsr="true; fallback: loading" id="client">Client only</span>
 		<output>{{ wide() ? "wide" : "narrow" }}</output>
+		<omni-fade in [timeout]="0">Faded</omni-fade>
 	`,
 })(LayoutApp)
 
@@ -125,6 +127,7 @@ describe("hydration: layout", () => {
 		expect(html).toContain("Loading")
 		expect(html).not.toContain("Client only")
 		expect(html).toContain("narrow")
+		expect(html).toContain('data-status="exited"')
 		document.body.innerHTML = new DOMParser().parseFromString(html, "text/html").body.innerHTML
 		const serverBox = document.querySelector(".omni-box")
 		const error = vi.spyOn(console, "error").mockImplementation(() => {})
@@ -141,6 +144,7 @@ describe("hydration: layout", () => {
 		expect(document.querySelector("#client")?.textContent).toBe("Client only")
 		expect(document.querySelector("#fallback")).toBeNull()
 		expect(document.querySelector("output")?.textContent).toBe("wide")
+		expect(document.querySelector(".omni-fade")?.getAttribute("data-status")).toBe("entered")
 		ref.destroy()
 		restore()
 	})

@@ -87,6 +87,7 @@ import {
 	OmniTextField,
 } from "../src"
 import { OmniBox, OmniContainer, OmniGrid, OmniImageList, OmniImageListItem, OmniImageListItemBar, OmniNoSsr, OmniStack, injectMediaQuery } from "../src"
+import { OmniClickAway, OmniCollapse, OmniFade, OmniGrow, OmniModal, OmniPopper, OmniSlide, OmniZoom } from "../src"
 import { settle } from "./helpers"
 
 type Log = (event: string) => void
@@ -865,6 +866,71 @@ class NoSsrView {
 	log: Log = () => {}
 }
 
+@Component({
+	standalone: true,
+	imports: [OmniFade, OmniGrow, OmniZoom, OmniSlide, OmniCollapse],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<omni-fade [in]="shown()" [timeout]="20" (entered)="log('entered')" (exited)="log('exited')">Fade body</omni-fade>
+		<omni-grow [in]="shown()" [timeout]="20">Grow body</omni-grow>
+		<omni-zoom [in]="shown()" [timeout]="20">Zoom body</omni-zoom>
+		<omni-slide [in]="shown()" [timeout]="20" direction="up">Slide body</omni-slide>
+		<omni-collapse [in]="shown()" [timeout]="20">Collapse body</omni-collapse>
+		<omni-fade [in]="shown()" [timeout]="20" unmountOnExit>Gone body</omni-fade>
+	`,
+})
+class TransitionsView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+	protected readonly shown = computed(() => this.p()["in"] === true)
+}
+
+@Component({
+	standalone: true,
+	imports: [OmniModal],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button (click)="open.set(true)">Open</button>
+		<omni-modal [open]="open()" role="dialog" label="Share" (closed)="close($event.reason)"><div>Share this <button>Done</button></div></omni-modal>
+	`,
+})
+class ModalView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+	protected readonly open = signal(false)
+	close(reason: string): void {
+		this.log(`close:${reason}`)
+		this.open.set(false)
+	}
+}
+
+@Component({
+	standalone: true,
+	imports: [OmniPopper],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button #b (click)="open.set(!open())">Toggle</button>
+		<button>Elsewhere</button>
+		<omni-popper [open]="open()" [anchorEl]="b">Popper body</omni-popper>
+	`,
+})
+class PopperView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+	protected readonly open = signal(false)
+}
+
+@Component({
+	standalone: true,
+	imports: [OmniClickAway],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `<div (omniClickAway)="log('away')"><button>Inside</button></div><button>Outside</button>`,
+})
+class ClickAwayView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+}
+
 function mountView<T extends View>(component: Type<T>, props: Record<string, unknown>, log: Log) {
 	const fixture = TestBed.createComponent(component)
 	live.add(fixture)
@@ -925,6 +991,10 @@ const harness: UiHarness = {
 	layout: (_props, log) => mountView(LayoutView, {}, log),
 	mediaQuery: (props, log) => mountView(MediaQueryView, props, log),
 	noSsr: (_props, log) => mountView(NoSsrView, {}, log),
+	transitions: (props, log) => mountView(TransitionsView, props, log),
+	modal: (_props, log) => mountView(ModalView, {}, log),
+	popper: (_props, log) => mountView(PopperView, {}, log),
+	clickAway: (_props, log) => mountView(ClickAwayView, {}, log),
 	tabs: (props, log) => mountView(TabsView, props, log),
 	settle: async () => {
 		for (const fixture of live) await settle(fixture)

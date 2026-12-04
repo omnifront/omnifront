@@ -1,0 +1,40 @@
+@layer omnifront {
+	.omni-modal {
+		position: fixed;
+		inset: 0;
+		z-index: var(--omni-z-modal);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--omni-palette-text-primary);
+		font: var(--omni-typography-body1-font);
+	}
+	/* `disablePortal`: it covers its positioned parent instead of the window. */
+	.omni-modal[data-inline] { position: absolute; }
+	.omni-modal[hidden] { display: none; }
+	.omni-modal__backdrop {
+		position: absolute;
+		inset: 0;
+		background-color: rgba(0, 0, 0, 0.5);
+		animation: omni-modal-in var(--omni-duration-entering-screen) var(--omni-easing-ease-in-out) both;
+	}
+	.omni-modal__backdrop[data-state="closed"] { animation: omni-modal-out var(--omni-duration-leaving-screen) var(--omni-easing-ease-in-out) both; }
+	.omni-modal__container {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 100%;
+		block-size: 100%;
+		outline: 0;
+	}
+	.omni-modal__content { position: relative; max-inline-size: 100%; max-block-size: 100%; overflow: auto; outline: 0; }
+	@keyframes omni-modal-in { from { opacity: 0; } to { opacity: 1; } }
+	@keyframes omni-modal-out { from { opacity: 1; } to { opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) { .omni-modal__backdrop { animation-duration: 1ms !important; } }
+
+	.omni-popper { position: fixed; top: 0; left: 0; z-index: var(--omni-z-modal); }
+	.omni-popper[hidden] { display: none; }
+	/* Not placed yet: do not flash in the corner. */
+	.omni-popper:not([data-placement]) { visibility: hidden; }
+}

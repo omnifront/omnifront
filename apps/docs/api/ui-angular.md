@@ -340,3 +340,25 @@ readonly wide = injectMediaQuery((theme) => theme.breakpoints.up("md"))
 ```
 
 `*omniNoSsr` draws its template after the first render in the browser (`omniNoSsrDefer` waits one more frame). `injectMediaQuery(query, options)` (`InjectMediaQueryOptions`: `defaultMatches`, `noSsr`) returns a Signal; call it in an injection context.
+
+## Wave 4b: overlay utilities
+
+### `OmniFade`, `OmniGrow`, `OmniZoom`, `OmniSlide`, `OmniCollapse`
+
+```html
+<omni-fade [in]="open" unmountOnExit><div omni-paper>…</div></omni-fade>
+```
+
+Inputs `in`, `appear`, `timeout`, `unmountOnExit`, `mountOnEnter`, `easing` (`omni-slide`: `direction`; `omni-collapse`: `orientation`, `collapsedSize`); outputs `enter`, `entering`, `entered`, `exit`, `exiting`, `exited`. They share `TransitionBase`. Content removed by `unmountOnExit` leaves the page, but Angular keeps its components alive.
+
+### `OmniModal`
+
+`<omni-modal [(open)]="open" role="dialog" label="Share">`: `keepMounted`, `disableEscapeKeyDown`, `hideBackdrop`, `disablePortal`, `labelledBy`, `describedBy`; output `closed` (`ModalCloseEvent`, reason `ModalCloseReason`).
+
+### `OmniPopper`
+
+`<omni-popper [anchorEl]="button" [open]="open">`: `placement` (default `bottom`), `offset`, `keepMounted`, `disablePortal`.
+
+### `OmniClickAway`
+
+`<div (omniClickAway)="close()">`, with `clickAwayMouseEvent` and `clickAwayTouch`.

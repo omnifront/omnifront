@@ -2,7 +2,7 @@ import { act, screen } from "@testing-library/react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Box, Grid, NoSsr, Stack, useMediaQuery } from "../src"
+import { Box, Fade, Grid, NoSsr, Stack, useMediaQuery } from "../src"
 import { Button, Dialog, DialogTitle, Menu, MenuItem, Tab, TabContext, TabList, TabPanel, TextField, ThemeProvider, createTheme } from "../src"
 
 afterEach(() => vi.restoreAllMocks())
@@ -65,6 +65,7 @@ function LayoutApp() {
 			<Stack direction="row" spacing={1}><span>A</span></Stack>
 			<NoSsr fallback={<span id="fallback">Loading</span>}><span id="client">Client only</span></NoSsr>
 			<output>{wide ? "wide" : "narrow"}</output>
+			<Fade in timeout={0}>Faded</Fade>
 		</ThemeProvider>
 	)
 }
@@ -76,6 +77,7 @@ describe("hydration: layout", () => {
 		expect(html).toContain("Loading")
 		expect(html).not.toContain("Client only")
 		expect(html).toContain("narrow")
+		expect(html).toContain('data-status="exited"') // a transition that appears starts out, on the server
 		const container = document.createElement("div")
 		container.innerHTML = html
 		document.body.append(container)
@@ -91,6 +93,7 @@ describe("hydration: layout", () => {
 		expect(container.querySelector("#client")?.textContent).toBe("Client only")
 		expect(container.querySelector("#fallback")).toBeNull()
 		expect(container.querySelector("output")?.textContent).toBe("wide")
+		expect(container.querySelector(".omni-fade")?.getAttribute("data-status")).toBe("entered")
 		restore()
 	})
 })

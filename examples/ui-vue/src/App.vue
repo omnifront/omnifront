@@ -35,11 +35,13 @@ import { computed, onMounted, ref } from "vue"
 import Display from "./Display.vue"
 import Feedback from "./Feedback.vue"
 import Layout from "./Layout.vue"
+import Overlay from "./Overlay.vue"
 
 const view = new URLSearchParams(location.search).get("view")
 const displayView = view === "display"
 const feedbackView = view === "feedback"
 const layoutView = view === "layout"
+const overlayView = view === "overlay"
 
 // The same page exists for React and Angular (examples/ui-react, examples/ui-angular). The URL sets the
 // starting state (?scheme=dark&theme=brand&open=dialog&tab=queries) so the three can be compared
@@ -89,7 +91,8 @@ onMounted(() => {
 
 <template>
 	<ThemeProvider :theme="theme" :color-scheme="mode" global>
-		<Layout v-if="layoutView" />
+		<Overlay v-if="overlayView" />
+		<Layout v-else-if="layoutView" />
 		<Feedback v-else-if="feedbackView" />
 		<Display v-else-if="displayView" />
 		<main v-else :style="{ maxWidth: '880px', margin: '0 auto', padding: '24px', display: 'grid', gap: '32px', color: 'var(--omni-palette-text-primary)', font: 'var(--omni-typography-body1-font)' }">

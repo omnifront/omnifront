@@ -386,3 +386,26 @@ const wide = useMediaQuery((theme) => theme.breakpoints.up("md"))
 ```
 
 `NoSsr` (`NoSsrProps`: `fallback`, `defer`) draws its children after mount. `useMediaQuery(query, options)` (`UseMediaQueryOptions`: `defaultMatches`, `noSsr`) takes a string or a function of the theme; the server and the hydration pass see `defaultMatches`.
+
+## Wave 4b: overlay utilities
+
+### `Fade`, `Grow`, `Zoom`, `Slide`, `Collapse`
+
+```tsx
+<Fade in={open} unmountOnExit><Paper>…</Paper></Fade>
+<Collapse in={open} collapsedSize={24}>…</Collapse>
+```
+
+`TransitionProps`: `in`, `appear` (default true, false for `Collapse`), `timeout`, `unmountOnExit`, `mountOnEnter`, `easing`, `onEnter` to `onExited`, and the props of the `div` it draws. `SlideProps` adds `direction`; `CollapseProps` adds `orientation` and `collapsedSize`.
+
+### `Modal`
+
+`ModalProps`: `open`, `onClose(event, reason)` (`ModalCloseReason`), `keepMounted`, `disableEscapeKeyDown`, `hideBackdrop`, `disablePortal`, `role`, `aria-label`. Give it a `role` and a name when it is a dialog.
+
+### `Popper`
+
+`PopperProps`: `open`, `anchorEl`, `placement` (default `bottom`), `offset`, `keepMounted`, `disablePortal`. Placement only.
+
+### `ClickAwayListener`
+
+`ClickAwayListenerProps`: `onClickAway(event)`, `mouseEvent`, `touch`. Its wrapper takes no space.

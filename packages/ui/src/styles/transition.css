@@ -1,0 +1,31 @@
+@layer omnifront {
+	.omni-transition {
+		transition-property: opacity, transform;
+		transition-duration: var(--_exit, 195ms);
+		transition-timing-function: var(--_easing, var(--omni-easing-ease-in-out));
+	}
+	.omni-transition[data-status="entering"], .omni-transition[data-status="entered"] { transition-duration: var(--_enter, 225ms); }
+	/* Gone from sight, the Tab order and screen readers. Visibility is never moved: a delayed one blocks focus. */
+	.omni-transition[data-status="exited"] { visibility: hidden; }
+
+	.omni-fade[data-status="exited"], .omni-fade[data-status="exiting"] { opacity: 0; }
+	.omni-grow[data-status="exited"], .omni-grow[data-status="exiting"] { opacity: 0; transform: scale(0.75, 0.5625); }
+	.omni-zoom[data-status="exited"], .omni-zoom[data-status="exiting"] { transform: scale(0); }
+	.omni-slide[data-status="exited"][data-direction="up"], .omni-slide[data-status="exiting"][data-direction="up"],
+	.omni-slide[data-status="exited"][data-direction="down"], .omni-slide[data-status="exiting"][data-direction="down"] { transform: translateY(var(--_offset, 0px)); }
+	.omni-slide[data-status="exited"][data-direction="left"], .omni-slide[data-status="exiting"][data-direction="left"],
+	.omni-slide[data-status="exited"][data-direction="right"], .omni-slide[data-status="exiting"][data-direction="right"] { transform: translateX(var(--_offset, 0px)); }
+
+	.omni-collapse { overflow: hidden; transition-property: height, width; height: auto; }
+	.omni-collapse__inner { display: flow-root; }
+	.omni-collapse[data-orientation="vertical"][data-status="exited"], .omni-collapse[data-orientation="vertical"][data-status="exiting"] { height: var(--_collapsed, 0px); }
+	.omni-collapse[data-orientation="vertical"][data-status="entering"] { height: var(--_size); }
+	.omni-collapse[data-orientation="horizontal"] { display: inline-block; vertical-align: top; }
+	.omni-collapse[data-orientation="horizontal"] > .omni-collapse__inner { inline-size: max-content; }
+	.omni-collapse[data-orientation="horizontal"][data-status="exited"], .omni-collapse[data-orientation="horizontal"][data-status="exiting"] { width: var(--_collapsed, 0px); }
+	.omni-collapse[data-orientation="horizontal"][data-status="entering"] { width: var(--_size); }
+	/* A part that stays visible while closed must not be hidden with the rest. */
+	.omni-collapse[data-collapsed="partly"][data-status="exited"] { visibility: visible; }
+
+	@media (prefers-reduced-motion: reduce) { .omni-transition { transition: none !important; } }
+}
