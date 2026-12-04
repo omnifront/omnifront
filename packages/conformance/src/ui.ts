@@ -274,6 +274,13 @@ export interface UiHarness {
 	popper(props: Record<string, never>, log: (event: string) => void): UiHandle
 	/** A ClickAwayListener (logs `away`) around a div holding a button "Inside"; and a button "Outside" next to it. */
 	clickAway(props: Record<string, never>, log: (event: string) => void): UiHandle
+	/**
+	 * An Autocomplete labelled "Fruit" with helper text "Pick one", options "Apple", "Banana" (disabled),
+	 * "Cherry" and "Pineapple"; `grouped` groups them by first letter. The value is held by the host
+	 * (starts empty) and every change logs `change:<value>` (several joined with ",", none empty).
+	 * `multiple`, `freeSolo` and `grouped` are set at mount; `loading` can change.
+	 */
+	autocomplete(props: { multiple?: boolean; freeSolo?: boolean; grouped?: boolean; loading?: boolean }, log: (event: string) => void): UiHandle
 	/** Wait until the framework has applied pending updates and effects. */
 	settle(): Promise<void>
 }
@@ -2746,6 +2753,157 @@ export function defineUiConformanceSuite(adapterName: string, h: UiHarness): voi
 				pointerdown(byText("button", "Outside"))
 				await h.settle()
 				expect(events).toEqual(["away"])
+			})
+		})
+
+		describe("Autocomplete", () => {
+			const input = (): HTMLInputElement => $<HTMLInputElement>('input[role="combobox"]')
+			const names = (): string[] => $$('[role="option"]').map((o) => o.textContent?.trim() ?? "")
+			const settle = async (): Promise<void> => {
+				await h.settle()
+				await h.settle()
+			}
+			const press = async (key: string): Promise<void> => {
+				keydown(input(), key)
+				await settle()
+			}
+			const write = async (text: string): Promise<void> => {
+				input().focus()
+				type(input(), text)
+				await settle()
+			}
+			const start = async (props: Parameters<UiHarness["autocomplete"]>[0] = {}): Promise<UiHandle> => {
+				const handle = mount(h.autocomplete(props, log))
+				await settle()
+				return handle
+			}
+
+			it("is a labelled, described combobox that opens a listbox on click", async () => {
+				await start()
+				const box = input()
+				expect(document.querySelector(`label[for="${box.id}"]`)?.textContent?.trim()).toBe("Fruit")
+				expect(document.getElementById(box.getAttribute("aria-describedby") ?? "-")?.textContent?.trim()).toBe("Pick one")
+				expect(box.getAttribute("aria-expanded")).toBe("false")
+				expect($$('[role="listbox"]')).toHaveLength(0)
+				await expectAccessible("closed autocomplete")
+				box.focus()
+				box.click()
+				await settle()
+				expect(box.getAttribute("aria-expanded")).toBe("true")
+				expect($('[role="listbox"]').id).toBe(box.getAttribute("aria-controls"))
+				expect(names()).toEqual(["Apple", "Banana", "Cherry", "Pineapple"])
+				expect($$('[role="option"]')[1]?.getAttribute("aria-disabled")).toBe("true")
+				await expectAccessible("open autocomplete")
+			})
+
+			it("typing filters, the arrows move a highlight while focus stays, Enter chooses", async () => {
+				await start()
+				await write("apple")
+				expect(names()).toEqual(["Apple", "Pineapple"])
+				await press("ArrowDown")
+				await press("ArrowDown")
+				expect(input().getAttribute("aria-activedescendant")).toBe($$('[role="option"]')[1]?.id)
+				expect($$('[role="option"]')[1]?.hasAttribute("data-highlighted")).toBe(true)
+				expect(document.activeElement).toBe(input())
+				await press("Enter")
+				expect(events).toEqual(["change:Pineapple"])
+				expect(input().value).toBe("Pineapple")
+				expect($$('[role="listbox"]')).toHaveLength(0)
+			})
+
+			it("reopens with everything, skips disabled options, closes on Escape and clears with the button", async () => {
+				await start()
+				await write("")
+				await press("ArrowDown")
+				await press("ArrowDown") // past the disabled Banana
+				expect($("[data-highlighted]").textContent?.trim()).toBe("Cherry")
+				await press("Enter")
+				await press("ArrowDown")
+				expect(names()).toHaveLength(4)
+				expect($("[data-highlighted]").textContent?.trim()).toBe("Cherry")
+				await press("Escape")
+				expect($$('[role="listbox"]')).toHaveLength(0)
+				labelled("Clear").click()
+				await settle()
+				expect(input().value).toBe("")
+				expect(events).toEqual(["change:Cherry", "change:"])
+			})
+
+			it("a click chooses; leaving puts back the text of the choice", async () => {
+				await start()
+				await write("che")
+				$$('[role="option"]')[0]?.click()
+				await settle()
+				expect(input().value).toBe("Cherry")
+				await write("Cher")
+				input().blur()
+				await settle()
+				expect(input().value).toBe("Cherry")
+				expect($$('[role="listbox"]')).toHaveLength(0)
+				expect(events).toEqual(["change:Cherry"])
+			})
+
+			it("multiple shows chips; Backspace on empty text and a chip's delete remove them", async () => {
+				await start({ multiple: true })
+				for (const query of ["apple", "cherry"]) {
+					await write(query)
+					$$('[role="option"]')[0]?.click()
+					await settle()
+				}
+				const chips = (): string[] => $$(".omni-autocomplete .omni-chip__label").map((c) => c.textContent?.trim() ?? "")
+				expect(chips()).toEqual(["Apple", "Cherry"])
+				expect(input().value).toBe("")
+				await expectAccessible("autocomplete with chips")
+				await press("Backspace")
+				expect(chips()).toEqual(["Apple"])
+				$(".omni-chip__delete").dispatchEvent(new MouseEvent("click", { bubbles: true }))
+				await settle()
+				expect(chips()).toEqual([])
+				expect(events).toEqual(["change:Apple", "change:Apple,Cherry", "change:Apple", "change:"])
+			})
+
+			it("freeSolo takes any text and draws no popup button or empty list", async () => {
+				await start({ freeSolo: true })
+				expect($$(".omni-autocomplete__popup-button")).toHaveLength(0)
+				await write("Kiwi")
+				expect($$(".omni-autocomplete__popup")).toHaveLength(0)
+				await press("Enter")
+				expect(events).toEqual(["change:Kiwi"])
+				input().blur()
+				await settle()
+				expect(input().value).toBe("Kiwi")
+			})
+
+			it("says when it is loading and when nothing matches", async () => {
+				const handle = await start()
+				await write("zzz")
+				expect($(".omni-autocomplete__message").textContent?.trim()).toBe("No options")
+				expect(input().hasAttribute("aria-controls")).toBe(false)
+				await handle.set({ loading: true })
+				await settle()
+				expect($(".omni-autocomplete__message").textContent?.trim()).toBe("Loading…")
+			})
+
+			it("a pointer moving over an option highlights it, but not a disabled one", async () => {
+				await start()
+				await write("")
+				const options = $$('[role="option"]')
+				options[3]?.dispatchEvent(new MouseEvent("pointermove", { bubbles: true }))
+				await settle()
+				expect($("[data-highlighted]").textContent?.trim()).toBe("Pineapple")
+				options[1]?.dispatchEvent(new MouseEvent("pointermove", { bubbles: true }))
+				await settle()
+				expect($("[data-highlighted]").textContent?.trim()).toBe("Pineapple")
+			})
+
+			it("groups options under headings", async () => {
+				await start({ grouped: true })
+				input().focus()
+				input().click()
+				await settle()
+				const groups = $$('[role="group"]')
+				expect(groups.map((g) => document.getElementById(g.getAttribute("aria-labelledby") ?? "-")?.textContent?.trim())).toEqual(["A", "B", "C", "P"])
+				await expectAccessible("grouped autocomplete")
 			})
 		})
 	})

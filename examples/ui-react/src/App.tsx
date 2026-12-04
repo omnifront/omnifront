@@ -31,6 +31,7 @@ import {
 	type ColorSchemeMode,
 } from "@omnifront/ui-react"
 import { useEffect, useMemo, useState } from "react"
+import { AutocompletePage } from "./AutocompletePage"
 import { Display } from "./Display"
 import { Feedback } from "./Feedback"
 import { Layout } from "./Layout"
@@ -82,6 +83,13 @@ export function App() {
 		if (params.get("open") === "menu") setAnchor(document.getElementById("menu-button"))
 	}, [])
 
+	if (params.get("view") === "autocomplete") {
+		return (
+			<ThemeProvider theme={theme} colorScheme={mode} global>
+				<AutocompletePage />
+			</ThemeProvider>
+		)
+	}
 	if (params.get("view") === "overlay") {
 		return (
 			<ThemeProvider theme={theme} colorScheme={mode} global>

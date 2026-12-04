@@ -82,3 +82,5 @@ export {
 export type { InjectMediaQueryOptions } from "./layout"
 export { OmniFade, OmniGrow, OmniZoom, OmniSlide, OmniCollapse, TransitionBase, OmniModal, OmniPopper, OmniClickAway } from "./overlay"
 export type { ModalCloseReason, ModalCloseEvent } from "./overlay"
+export { OmniAutocomplete } from "./autocomplete"
+export type { AutocompleteCloseReason, AutocompleteChange, AutocompleteInputChange, AutocompleteCloseEvent, AutocompleteOptionContext } from "./autocomplete"

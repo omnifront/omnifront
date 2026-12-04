@@ -362,3 +362,13 @@ Inputs `in`, `appear`, `timeout`, `unmountOnExit`, `mountOnEnter`, `easing` (`om
 ### `OmniClickAway`
 
 `<div (omniClickAway)="close()">`, with `clickAwayMouseEvent` and `clickAwayTouch`.
+
+## Wave 4c: autocomplete
+
+### `OmniAutocomplete`
+
+```html
+<omni-autocomplete label="Fruit" [options]="fruits" [(value)]="fruit" />
+```
+
+Inputs: the options of `createAutocomplete` (but no `defaultInputValue` or `defaultOpen`) plus `label`, `placeholder`, `helperText`, `error`, `required`, `variant`, `size`, `color`, `fullWidth`, `loadingText`, `noOptionsText`, `optionTemplate` (`AutocompleteOptionContext`). Outputs: `valueChange`, `changed` (`AutocompleteChange`), `inputValueChange`, `inputChanged` (`AutocompleteInputChange`), `openChange`, `closed` (`AutocompleteCloseEvent`, reason `AutocompleteCloseReason`). Works with `ngModel` and reactive forms.

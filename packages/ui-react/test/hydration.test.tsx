@@ -2,7 +2,7 @@ import { act, screen } from "@testing-library/react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Box, Fade, Grid, NoSsr, Stack, useMediaQuery } from "../src"
+import { Autocomplete, Box, Fade, Grid, NoSsr, Stack, useMediaQuery } from "../src"
 import { Button, Dialog, DialogTitle, Menu, MenuItem, Tab, TabContext, TabList, TabPanel, TextField, ThemeProvider, createTheme } from "../src"
 
 afterEach(() => vi.restoreAllMocks())
@@ -66,6 +66,7 @@ function LayoutApp() {
 			<NoSsr fallback={<span id="fallback">Loading</span>}><span id="client">Client only</span></NoSsr>
 			<output>{wide ? "wide" : "narrow"}</output>
 			<Fade in timeout={0}>Faded</Fade>
+			<Autocomplete label="Fruit" options={["Apple"]} defaultValue="Apple" />
 		</ThemeProvider>
 	)
 }
@@ -94,6 +95,8 @@ describe("hydration: layout", () => {
 		expect(container.querySelector("#fallback")).toBeNull()
 		expect(container.querySelector("output")?.textContent).toBe("wide")
 		expect(container.querySelector(".omni-fade")?.getAttribute("data-status")).toBe("entered")
+		expect(html).toContain('role="combobox"')
+		expect(container.querySelector<HTMLInputElement>('[role="combobox"]')?.value).toBe("Apple")
 		restore()
 	})
 })

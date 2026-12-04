@@ -42,3 +42,14 @@ export { MediaQuery, createMediaQuery } from "./media-query"
 export type { MediaQueryProps, MediaQueryState } from "./media-query"
 export { Transition, createTransition } from "./transition"
 export type { SlideDirection, TransitionKind, TransitionProps, TransitionState, TransitionStatus, TransitionTimeout } from "./transition"
+export { Autocomplete, autocompleteIcons, createAutocomplete, createFilterOptions } from "./autocomplete"
+export type {
+	AutocompleteChangeReason,
+	AutocompleteElements,
+	AutocompleteGroup,
+	AutocompleteInputReason,
+	AutocompleteProps,
+	AutocompleteState,
+	FilterOptionsConfig,
+	FilterState,
+} from "./autocomplete"

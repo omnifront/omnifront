@@ -47,6 +47,13 @@ export const scenarios = [
 	{ name: "overlay-closed", query: "view=overlay&open=closed", fullPage: true },
 	{ name: "overlay-modal", query: "view=overlay&open=modal" },
 	{ name: "overlay-popper", query: "view=overlay&open=popper" },
+	// Wave 4c (autocomplete).
+	{ name: "autocomplete", query: "view=autocomplete", fullPage: true },
+	{ name: "autocomplete-dark", query: "view=autocomplete&scheme=dark", fullPage: true },
+	{ name: "autocomplete-brand", query: "view=autocomplete&theme=brand", fullPage: true },
+	{ name: "autocomplete-rtl", query: "view=autocomplete", fullPage: true, rtl: true },
+	{ name: "autocomplete-list", query: "view=autocomplete&open=list" },
+	{ name: "autocomplete-groups", query: "view=autocomplete&open=groups" },
 ] as const satisfies ReadonlyArray<{ name: string; query: string; fullPage?: boolean; rtl?: boolean; width?: number }>
 
 export async function open(page: Page, framework: Framework, query: string, options: { rtl?: boolean } = {}): Promise<void> {
@@ -74,6 +81,7 @@ export async function open(page: Page, framework: Framework, query: string, opti
 		if (query.includes("open=modal")) await page.locator(".omni-modal__content[role='dialog']").waitFor()
 		if (query.includes("open=popper")) await page.locator(".omni-popper[data-placement]").waitFor()
 	}
+	if (query.includes("open=list") || query.includes("open=groups")) await page.locator(".omni-autocomplete__popup[data-placement]").waitFor()
 	await page.evaluate(() => document.fonts.ready)
 	await page.waitForTimeout(300)
 }

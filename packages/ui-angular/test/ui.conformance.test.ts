@@ -88,6 +88,7 @@ import {
 } from "../src"
 import { OmniBox, OmniContainer, OmniGrid, OmniImageList, OmniImageListItem, OmniImageListItemBar, OmniNoSsr, OmniStack, injectMediaQuery } from "../src"
 import { OmniClickAway, OmniCollapse, OmniFade, OmniGrow, OmniModal, OmniPopper, OmniSlide, OmniZoom } from "../src"
+import { OmniAutocomplete } from "../src"
 import { settle } from "./helpers"
 
 type Log = (event: string) => void
@@ -931,6 +932,30 @@ class ClickAwayView {
 	log: Log = () => {}
 }
 
+@Component({
+	standalone: true,
+	imports: [OmniAutocomplete],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<omni-autocomplete label="Fruit" helperText="Pick one" [options]="fruits" [getOptionDisabled]="disabled"
+			[multiple]="p()['multiple'] === true" [freeSolo]="p()['freeSolo'] === true" [loading]="p()['loading'] === true"
+			[groupBy]="p()['grouped'] === true ? byLetter : undefined" [value]="shown()" (valueChange)="change($event)" />
+	`,
+})
+class AutocompleteView {
+	p = signal<Record<string, unknown>>({})
+	log: Log = () => {}
+	readonly fruits = ["Apple", "Banana", "Cherry", "Pineapple"]
+	readonly disabled = (o: unknown) => o === "Banana"
+	readonly byLetter = (o: unknown) => String(o)[0]!
+	private readonly value = signal<string | string[] | null | undefined>(undefined)
+	protected readonly shown = computed(() => this.value() ?? (this.p()["multiple"] === true ? [] : null))
+	change(next: string | string[] | null): void {
+		this.value.set(next ?? undefined)
+		this.log(`change:${Array.isArray(next) ? next.join(",") : (next ?? "")}`)
+	}
+}
+
 function mountView<T extends View>(component: Type<T>, props: Record<string, unknown>, log: Log) {
 	const fixture = TestBed.createComponent(component)
 	live.add(fixture)
@@ -995,6 +1020,7 @@ const harness: UiHarness = {
 	modal: (_props, log) => mountView(ModalView, {}, log),
 	popper: (_props, log) => mountView(PopperView, {}, log),
 	clickAway: (_props, log) => mountView(ClickAwayView, {}, log),
+	autocomplete: (props, log) => mountView(AutocompleteView, props, log),
 	tabs: (props, log) => mountView(TabsView, props, log),
 	settle: async () => {
 		for (const fixture of live) await settle(fixture)

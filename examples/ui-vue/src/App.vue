@@ -32,6 +32,7 @@ import {
 	type ColorSchemeMode,
 } from "@omnifront/ui-vue"
 import { computed, onMounted, ref } from "vue"
+import AutocompletePage from "./AutocompletePage.vue"
 import Display from "./Display.vue"
 import Feedback from "./Feedback.vue"
 import Layout from "./Layout.vue"
@@ -42,6 +43,7 @@ const displayView = view === "display"
 const feedbackView = view === "feedback"
 const layoutView = view === "layout"
 const overlayView = view === "overlay"
+const autocompleteView = view === "autocomplete"
 
 // The same page exists for React and Angular (examples/ui-react, examples/ui-angular). The URL sets the
 // starting state (?scheme=dark&theme=brand&open=dialog&tab=queries) so the three can be compared
@@ -91,7 +93,8 @@ onMounted(() => {
 
 <template>
 	<ThemeProvider :theme="theme" :color-scheme="mode" global>
-		<Overlay v-if="overlayView" />
+		<AutocompletePage v-if="autocompleteView" />
+		<Overlay v-else-if="overlayView" />
 		<Layout v-else-if="layoutView" />
 		<Feedback v-else-if="feedbackView" />
 		<Display v-else-if="displayView" />

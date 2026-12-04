@@ -49,6 +49,7 @@
 		},
 		"./styles.css": "./dist/styles.css",
 		"./layout.css": "./dist/layout.css",
+		"./autocomplete.css": "./dist/autocomplete.css",
 		"./modal.css": "./dist/modal.css",
 		"./transition.css": "./dist/transition.css",
 		"./baseline.css": "./dist/baseline.css",
