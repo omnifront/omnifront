@@ -409,3 +409,14 @@ const wide = useMediaQuery((theme) => theme.breakpoints.up("md"))
 ### `ClickAwayListener`
 
 `ClickAwayListenerProps`: `onClickAway(event)`, `mouseEvent`, `touch`. Its wrapper takes no space.
+
+## Wave 4c: autocomplete
+
+### `Autocomplete`
+
+```tsx
+<Autocomplete label="Fruit" options={fruits} value={fruit} onChange={(event, value) => setFruit(value)} />
+<Autocomplete label="Basket" multiple options={fruits} />
+```
+
+`AutocompleteProps` is `SingleAutocompleteProps` or, with `multiple`, `MultipleAutocompleteProps`: the options of `createAutocomplete` plus `label`, `placeholder`, `helperText`, `error`, `required`, `variant`, `size`, `color`, `fullWidth`, `loadingText`, `noOptionsText`, `renderOption(option, { selected, index })`, `onChange(event, value, reason)`, `onInputChange(event, inputValue, reason)` and `onOpenChange(open, reason)` (`AutocompleteCloseReason`).

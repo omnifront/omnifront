@@ -32,6 +32,7 @@ import {
 	type ColorSchemeMode,
 } from "@omnifront/ui-angular"
 import { DisplayComponent } from "./display.component"
+import { AutocompletePageComponent } from "./autocomplete.component"
 import { FeedbackComponent } from "./feedback.component"
 import { LayoutComponent } from "./layout.component"
 import { OverlayComponent } from "./overlay.component"
@@ -85,10 +86,13 @@ const standard = createTheme()
 		FeedbackComponent,
 		LayoutComponent,
 		OverlayComponent,
+		AutocompletePageComponent,
 	],
 	template: `
 		<omni-theme-provider [theme]="custom() ? brand : standard" [colorScheme]="mode()" global>
-			@if (overlayView) {
+			@if (autocompleteView) {
+				<app-autocomplete />
+			} @else if (overlayView) {
 				<app-overlay />
 			} @else if (layoutView) {
 				<app-layout />
@@ -290,6 +294,7 @@ export class AppComponent implements AfterViewInit {
 	readonly feedbackView = params.get("view") === "feedback"
 	readonly layoutView = params.get("view") === "layout"
 	readonly overlayView = params.get("view") === "overlay"
+	readonly autocompleteView = params.get("view") === "autocomplete"
 	readonly brand = brand
 	readonly standard = standard
 	readonly modes = ["light", "dark", "system"] as const

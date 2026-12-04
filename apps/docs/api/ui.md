@@ -288,3 +288,17 @@ The list (`variant`, `cols`, `gap`, `rowHeight`), a cell (`cols`, `rows` in a `q
 ### `modalContentPart`, `popperPart`
 
 `modalContentPart(dialog.connect(), { role, label, labelledBy, describedBy })`: the content of a Modal, which is the Dialog machine without the dialog attributes. `popperPart({ open })`: a box that is only positioned (use `autoPosition`). Type: `ModalOptions`.
+
+## Wave 4c: autocomplete
+
+### `createAutocomplete`
+
+`createAutocomplete({ id, options, value, defaultValue, onChange, inputValue, defaultInputValue, onInputChange, multiple, freeSolo, filterOptions, getOptionLabel, getOptionDisabled, isOptionEqualToValue, groupBy, disableClearable, disableCloseOnSelect, clearOnEscape, openOnFocus, autoHighlight, loading, disabled, readOnly, hasLabel, open, defaultOpen, onOpenChange })`: the behaviour of a combobox whose focus stays in the input. `connect()` gives `input`, `popupButton`, `clearButton` and `listbox`; `option(index)` and `group(index)` the list. `attach({ popup, anchor, position })` places the popup and closes it on a press outside. Types: `Autocomplete`, `AutocompleteProps`, `AutocompleteState`, `AutocompleteElements`, `AutocompleteGroup`, `AutocompleteChangeReason`, `AutocompleteInputReason`.
+
+### `createFilterOptions`
+
+`createFilterOptions({ ignoreCase, matchFrom, trim, limit, stringify })` makes a `filterOptions` function. Types: `FilterOptionsConfig`, `FilterState`.
+
+### `autocompleteIcons`
+
+The two 24 by 24 paths the component draws: `clear` and `open`.

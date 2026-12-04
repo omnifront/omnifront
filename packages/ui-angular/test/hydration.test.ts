@@ -16,6 +16,7 @@ import {
 	OmniTextField,
 	OmniThemeProvider,
 	createTheme,
+	OmniAutocomplete,
 	OmniBox,
 	OmniFade,
 	OmniGrid,
@@ -100,11 +101,12 @@ const matchEverything = () => {
 
 class LayoutApp {
 	readonly wide = injectMediaQuery("(min-width: 900px)")
+	readonly fruits = ["Apple"]
 }
 Component({
 	standalone: true,
 	selector: "app-root",
-	imports: [OmniBox, OmniGrid, OmniStack, OmniNoSsr, OmniFade],
+	imports: [OmniBox, OmniGrid, OmniStack, OmniNoSsr, OmniFade, OmniAutocomplete],
 	template: `
 		<div omni-box [p]="{ xs: 1, md: 2 }">Box</div>
 		<div omni-grid container [spacing]="2"><div omni-grid [size]="6">Half</div></div>
@@ -113,6 +115,7 @@ Component({
 		<span *omniNoSsr="true; fallback: loading" id="client">Client only</span>
 		<output>{{ wide() ? "wide" : "narrow" }}</output>
 		<omni-fade in [timeout]="0">Faded</omni-fade>
+		<omni-autocomplete label="Fruit" [options]="fruits" defaultValue="Apple" />
 	`,
 })(LayoutApp)
 
@@ -145,6 +148,8 @@ describe("hydration: layout", () => {
 		expect(document.querySelector("#fallback")).toBeNull()
 		expect(document.querySelector("output")?.textContent).toBe("wide")
 		expect(document.querySelector(".omni-fade")?.getAttribute("data-status")).toBe("entered")
+		expect(html).toContain('role="combobox"')
+		expect(document.querySelector<HTMLInputElement>('[role="combobox"]')?.value).toBe("Apple")
 		ref.destroy()
 		restore()
 	})

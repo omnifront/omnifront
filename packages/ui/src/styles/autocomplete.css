@@ -1,0 +1,78 @@
+/* Autocomplete reuses the text field's box; this adds the buttons, the chips of `multiple` and the popup. */
+@layer omnifront {
+	.omni-text-field.omni-autocomplete:not([data-full-width]) { inline-size: 250px; }
+	.omni-text-field.omni-autocomplete[data-variant] .omni-text-field__input { padding-inline-end: 64px; text-overflow: ellipsis; }
+	.omni-autocomplete__actions {
+		position: absolute;
+		inset-inline-end: 7px;
+		inset-block-end: calc(50% - 14px);
+		display: flex;
+		align-items: center;
+		z-index: 1;
+	}
+	.omni-autocomplete__button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 28px;
+		block-size: 28px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		color: var(--omni-palette-action-active);
+		background: none;
+		cursor: pointer;
+	}
+	.omni-autocomplete__button:hover { background-color: var(--omni-palette-action-hover); }
+	.omni-autocomplete__button:disabled { cursor: default; color: var(--omni-palette-action-disabled); background: none; }
+	.omni-autocomplete__button > svg { inline-size: 18px; block-size: 18px; fill: currentColor; }
+	.omni-autocomplete__popup-button > svg { inline-size: 22px; block-size: 22px; transition: transform var(--omni-duration-shorter) var(--omni-easing-ease-in-out); }
+	.omni-autocomplete__popup-button[data-state="open"] > svg { transform: rotate(180deg); }
+
+	/* several values: chips and the input share the box and wrap */
+	.omni-text-field.omni-autocomplete[data-multiple] .omni-text-field__control { flex-wrap: wrap; gap: 6px; padding-block: 9px; padding-inline: 9px 70px; }
+	.omni-text-field.omni-autocomplete[data-multiple][data-variant] .omni-text-field__input { flex: 1 1 60px; inline-size: 60px; padding: 7.5px 5px; }
+	.omni-text-field.omni-autocomplete[data-multiple][data-variant="filled"] .omni-text-field__control { padding-block: 23px 6px; }
+	.omni-text-field.omni-autocomplete[data-multiple][data-variant="filled"] .omni-text-field__input { padding-block: 2px; }
+	.omni-text-field.omni-autocomplete[data-multiple][data-variant="standard"] .omni-text-field__control { padding-block: 2px; padding-inline: 0 64px; }
+	.omni-text-field.omni-autocomplete[data-multiple][data-variant="standard"] .omni-text-field__input { padding: 4px 0; }
+	.omni-text-field.omni-autocomplete[data-multiple][data-size="small"] .omni-text-field__control { padding-block: 6px; }
+	.omni-text-field.omni-autocomplete[data-multiple][data-size="small"][data-variant="outlined"] .omni-text-field__input { padding-block: 2.5px; }
+
+	.omni-autocomplete__popup {
+		box-sizing: border-box;
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: var(--omni-z-modal);
+		inline-size: var(--omni-anchor-width, auto);
+		overflow: hidden;
+		border-radius: var(--omni-shape-border-radius);
+		color: var(--omni-palette-text-primary);
+		background-color: var(--omni-palette-background-paper);
+		background-image: var(--omni-overlay-8);
+		box-shadow: var(--omni-shadow-8);
+		font: var(--omni-typography-body1-font);
+		letter-spacing: var(--omni-typography-body1-letter-spacing);
+	}
+	.omni-autocomplete__popup:not([data-placement]) { visibility: hidden; }
+	.omni-autocomplete__listbox { box-sizing: border-box; max-block-size: min(40vh, var(--omni-available-height, 40vh)); margin: 0; padding: 8px 0; overflow-y: auto; list-style: none; }
+	.omni-autocomplete__option { box-sizing: border-box; display: flex; align-items: center; min-block-size: 48px; padding: 6px 16px; cursor: pointer; overflow-wrap: anywhere; }
+	.omni-autocomplete__option[data-selected] { background-color: color-mix(in srgb, var(--omni-palette-primary-main) 8%, transparent); }
+	.omni-autocomplete__option[data-highlighted] { background-color: var(--omni-palette-action-hover); }
+	.omni-autocomplete__option[data-selected][data-highlighted] { background-color: color-mix(in srgb, var(--omni-palette-primary-main) 14%, transparent); }
+	.omni-autocomplete__option[data-disabled] { cursor: default; color: var(--omni-palette-text-disabled); }
+	.omni-autocomplete__group { margin: 0; padding: 0; list-style: none; }
+	.omni-autocomplete__group > ul { margin: 0; padding: 0; list-style: none; }
+	.omni-autocomplete__group > ul > .omni-autocomplete__option { padding-inline-start: 24px; }
+	.omni-autocomplete__group-label {
+		display: block;
+		padding: 8px 16px;
+		font: var(--omni-typography-body2-font);
+		font-weight: 500;
+		color: var(--omni-palette-text-secondary);
+		user-select: none;
+	}
+	.omni-autocomplete__message { padding: 14px 16px; color: var(--omni-palette-text-secondary); }
+	@media (prefers-reduced-motion: reduce) { .omni-autocomplete__popup-button > svg { transition: none; } }
+}

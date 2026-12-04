@@ -366,6 +366,20 @@ Modal، Popper، ClickAwayListener و پنج گذار در هر سه فریم‌
 
 ۴ج (Autocomplete) مانده است.
 
+### نتیجه‌ی موج ۴ج (2026-12-04)
+
+Autocomplete در هر سه فریم‌ورک ساخته شد و با آن همه‌ی قلم‌های جدول موج‌ها (بخش ۵) تمام شد. تصمیم‌هایی که حین ساخت اضافه یا عوض شد:
+
+- **ماشین خودش است، نه روی `Select`.** در Select فوکوس روی گزینه‌ها می‌رود؛ در combobox روی input می‌ماند و فقط `aria-activedescendant` حرکت می‌کند. تنها چیز مشترک `OpenMachine` است.
+- **متن فقط بعد از تایپ فیلتر می‌کند:** باز کردن دوباره همه‌ی گزینه‌ها را نشان می‌دهد و گزینه‌ی انتخاب‌شده highlight است.
+- **`getOptionDisabled`** به فهرست props اضافه شد، و `CloseReason` مقدار `blur` گرفت. `renderInput` ی MUI نیامد: props فیلد روی خود کامپوننت است.
+- **Angular** `defaultInputValue` و `defaultOpen` ندارد (`[(inputValue)]` و `[open]` جای آن‌ها را می‌گیرند).
+- **popup** وقتی چیزی برای گفتن ندارد (freeSolo بدون نتیجه) باز نمی‌شود، و متن «No options» و «Loading…» بیرون از listbox و با `role="status"` است.
+
+**باگ‌هایی که آزمون‌ها گرفتند:** در React نام‌های `autocomplete`، `autocapitalize`، `spellcheck` و رویداد `pointermove` به نام React ترجمه نمی‌شدند (hydration و highlight با ماوس خراب بود)؛ و در Chromium گذاشتن popup ارتفاعش را کم می‌کرد و گزینه‌ی highlight‌شده از دید بیرون می‌ماند.
+
+**آزمون:** ۹ سناریوی تازه‌ی conformance در هر فریم‌ورک و Autocomplete در آزمون hydration؛ صفحه‌ی `?view=autocomplete`؛ Playwright برای صفحه‌کلید، ماوس، جای popup، اسکرول فهرست بلند، chipها و متن آزاد، به‌علاوه‌ی مقایسه‌ی تصویری و axe. نتیجه: `ui` ۲۲۲ آزمون، `ui-react` ۲۸۰، `ui-vue` ۲۷۹، `ui-angular` ۲۵۷ و Playwright ۱۰۶۸ آزمون در سه موتور، همه سبز. اندازه‌ها در سقف‌اند ولی `ui` (۲۲٫۴ از ۲۳KB) و `ui-angular` (۳۴٫۵ از ۳۵٫۵KB) نزدیک آن.
+
 ## معیار بازبینی
 
 - اگر موج ۰ نشان داد یک ماشین نمی‌تواند در هر سه فریم‌ورک با قرارداد `Subscribable` و `connect` وصل شود (به‌خصوص Dialog یا Menu در Angular)، این ADR و در صورت لزوم ADR-0001 دوباره باز می‌شوند.

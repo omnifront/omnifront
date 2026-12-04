@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/dom"
 import { createSSRApp, defineComponent, h, nextTick } from "vue"
 import { renderToString } from "vue/server-renderer"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Box, Fade, Grid, NoSsr, Stack, useMediaQuery } from "../src"
+import { Autocomplete, Box, Fade, Grid, NoSsr, Stack, useMediaQuery } from "../src"
 import { Button, Dialog, DialogTitle, Menu, MenuItem, Tab, TabContext, TabList, TabPanel, TextField, ThemeProvider, createTheme } from "../src"
 import { slot } from "./mount"
 
@@ -64,6 +64,7 @@ const Layout = defineComponent({
 				h(NoSsr, null, { default: () => h("span", { id: "client" }, "Client only"), fallback: () => h("span", { id: "fallback" }, "Loading") }),
 				h("output", wide.value ? "wide" : "narrow"),
 				h(Fade, { in: true, timeout: 0 }, slot("Faded")),
+				h(Autocomplete as never, { label: "Fruit", options: ["Apple"], defaultValue: "Apple" }),
 			))
 	},
 })
@@ -92,6 +93,8 @@ describe("hydration: layout", () => {
 		expect(container.querySelector("#fallback")).toBeNull()
 		expect(container.querySelector("output")?.textContent).toBe("wide")
 		expect(container.querySelector(".omni-fade")?.getAttribute("data-status")).toBe("entered")
+		expect(html).toContain('role="combobox"')
+		expect(container.querySelector<HTMLInputElement>('[role="combobox"]')?.value).toBe("Apple")
 		restore()
 	})
 })

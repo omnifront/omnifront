@@ -6,6 +6,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogContentText, Dialog
 import { Alert, AlertTitle, AccordionGroup, AvatarGroup, Backdrop, BottomNavigation, BottomNavigationAction, Breadcrumbs, CardActionArea, CircularProgress, Drawer, LinearProgress, Link, ListItemAvatar, Pagination, Popover, Skeleton, Snackbar, SpeedDial, SpeedDialAction, Step, Stepper, TablePagination, TableSortLabel } from "../src"
 import { Box, Container, Grid, ImageList, ImageListItem, ImageListItemBar, NoSsr, Stack, useMediaQuery } from "../src"
 import { ClickAwayListener, Collapse, Fade, Grow, Modal, Popper, Slide, Zoom } from "../src"
+import { Autocomplete } from "../src"
 import { mount, slot } from "./mount"
 
 type Log = (event: string) => void
@@ -606,6 +607,33 @@ const PopperView = defineComponent({
 	},
 })
 
+const AutocompleteView = defineComponent({
+	props: { log: { type: Function, required: true }, multiple: Boolean, freeSolo: Boolean, grouped: Boolean, loading: Boolean },
+	setup(props) {
+		const log = props.log as Log
+		const value = ref<unknown>(props.multiple ? [] : null)
+		const fruits = ["Apple", "Banana", "Cherry", "Pineapple"]
+		const disabled = (o: unknown) => o === "Banana"
+		const byLetter = (o: unknown) => String(o)[0]!
+		return () =>
+			h(Autocomplete as never, {
+				label: "Fruit",
+				helperText: "Pick one",
+				options: fruits,
+				getOptionDisabled: disabled,
+				multiple: props.multiple,
+				freeSolo: props.freeSolo,
+				loading: props.loading,
+				groupBy: props.grouped ? byLetter : undefined,
+				value: value.value,
+				onChange: (_e: unknown, next: string | string[] | null) => {
+					value.value = next
+					log(`change:${Array.isArray(next) ? next.join(",") : (next ?? "")}`)
+				},
+			})
+	},
+})
+
 const harness: UiHarness = {
 	button: (props, log) =>
 		mountWith(props, (p) => h(Button, { variant: p.variant as never, color: p.color as never, loading: p.loading, disabled: p.disabled, href: p.href, onClick: () => log("click") }, slot("Save"))),
@@ -680,6 +708,7 @@ const harness: UiHarness = {
 		h(ClickAwayListener, { onClickAway: () => log("away") }, slot(h("div", [h("button", "Inside")]))),
 		h("button", "Outside"),
 	]),
+	autocomplete: (props, log) => mountWith(props, (p) => h(AutocompleteView, { ...p, log })),
 	tabs: (props, log) => mountWith(props, (p) => h(TabsView, { log, selectionFollowsFocus: p.selectionFollowsFocus ?? false })),
 	settle: async () => {
 		await nextTick()

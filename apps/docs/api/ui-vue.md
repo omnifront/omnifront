@@ -290,3 +290,13 @@ Props `in`, `appear`, `timeout`, `unmountOnExit`, `mountOnEnter`, `easing` (`Sli
 ### `ClickAwayListener`
 
 Props `mouseEvent`, `touch`; `@click-away(event)`.
+
+## Wave 4c: autocomplete
+
+### `Autocomplete`
+
+```vue
+<Autocomplete label="Fruit" :options="fruits" v-model:value="fruit" />
+```
+
+The options of `createAutocomplete` plus `label`, `placeholder`, `helperText`, `error`, `required`, `variant`, `size`, `color`, `fullWidth`, `loadingText`, `noOptionsText`. `v-model:value`, `v-model:input-value`, `v-model:open`; events `change(event, value, reason)`, `inputChange`, `openChange`; the `option` slot gets `option`, `selected` and `index`.

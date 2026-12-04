@@ -1,13 +1,14 @@
 import type { Machine, Part } from "@omnifront/ui"
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react"
 
-const ATTRS: Record<string, string> = { class: "className", for: "htmlFor", tabindex: "tabIndex", readonly: "readOnly", "stroke-width": "strokeWidth" }
+const ATTRS: Record<string, string> = { class: "className", for: "htmlFor", tabindex: "tabIndex", readonly: "readOnly", "stroke-width": "strokeWidth", autocomplete: "autoComplete", autocapitalize: "autoCapitalize", spellcheck: "spellCheck" }
 // DOM event name to React prop name, where React capitalises the second word.
 const EVENTS: Record<string, string> = {
 	keydown: "onKeyDown",
 	keyup: "onKeyUp",
 	pointerdown: "onPointerDown",
 	pointerup: "onPointerUp",
+	pointermove: "onPointerMove",
 	mousedown: "onMouseDown",
 	mouseup: "onMouseUp",
 	mouseenter: "onMouseEnter",

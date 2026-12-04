@@ -6,6 +6,7 @@ import { ButtonGroup, Checkbox, Fab, IconButton, Radio, RadioGroup, Rating, Slid
 import { Alert, AlertTitle, AccordionGroup, AvatarGroup, Backdrop, BottomNavigation, BottomNavigationAction, Breadcrumbs, CardActionArea, CircularProgress, Drawer, LinearProgress, Link, ListItemAvatar, Pagination, Popover, Skeleton, Snackbar, SpeedDial, SpeedDialAction, Step, Stepper, TablePagination, TableSortLabel } from "../src"
 import { Box, Container, Grid, ImageList, ImageListItem, ImageListItemBar, NoSsr, Stack, useMediaQuery } from "../src"
 import { ClickAwayListener, Collapse, Fade, Grow, Modal, Popper, Slide, Zoom } from "../src"
+import { Autocomplete } from "../src"
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Menu, MenuItem, Select, Tab, TabContext, TabList, TabPanel, TextField } from "../src"
 
 type Log = (event: string) => void
@@ -521,6 +522,20 @@ function PopperView() {
 	)
 }
 
+const FRUITS = ["Apple", "Banana", "Cherry", "Pineapple"]
+const common = { label: "Fruit", helperText: "Pick one", options: FRUITS, getOptionDisabled: (o: string) => o === "Banana" }
+
+function AutocompleteView({ multiple, freeSolo, grouped, loading, log }: { multiple?: boolean | undefined; freeSolo?: boolean | undefined; grouped?: boolean | undefined; loading?: boolean | undefined; log: Log }) {
+	const [value, setValue] = useState<string | null>(null)
+	const [values, setValues] = useState<string[]>([])
+	const rest = { ...common, loading, groupBy: grouped ? (o: string) => o[0]! : undefined }
+	return multiple ? (
+		<Autocomplete<string> {...rest} multiple value={values} onChange={(_e, v) => { setValues(v); log(`change:${v.join(",")}`) }} />
+	) : (
+		<Autocomplete<string> {...rest} freeSolo={freeSolo} value={value} onChange={(_e, v) => { setValue(v); log(`change:${v ?? ""}`) }} />
+	)
+}
+
 const harness: UiHarness = {
 	button: (props, log) =>
 		mountWith(props, (p) => (
@@ -607,6 +622,7 @@ const harness: UiHarness = {
 			<button>Outside</button>
 		</>
 	)),
+	autocomplete: (props, log) => mountWith(props, (p) => <AutocompleteView {...p} log={log} />),
 	tabs: (props, log) => mountWith(props, (p) => <TabsView selectionFollowsFocus={p.selectionFollowsFocus} log={log} />),
 	settle: async () => void (await act(async () => { await new Promise((r) => setTimeout(r, 0)) })),
 }
